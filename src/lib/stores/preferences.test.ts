@@ -127,3 +127,48 @@ describe('mergePreferences', () => {
     expect(mergePreferences({ paper: saved, version: 2 }).paper.spacing).toBe(24);
   });
 });
+
+describe('the interface language', () => {
+  it('starts on Simplified Chinese', () => {
+    expect(defaultPreferences().language).toBe('zh-CN');
+    expect(mergePreferences(null).language).toBe('zh-CN');
+    expect(mergePreferences({}).language).toBe('zh-CN');
+  });
+
+  it('fills an old install that has no language at all', () => {
+    // everything a version 2 install saved before this field existed
+    const old = {
+      workspace: 'study',
+      paper: { style: 'lines', spacing: 24, color: 'cream', size: 'a4' },
+      pressure: 0.8,
+      version: 2
+    };
+    const merged = mergePreferences(old);
+    expect(merged.language).toBe('zh-CN');
+    // and leaves the rest of that install alone
+    expect(merged.workspace).toBe('study');
+    expect(merged.pressure).toBe(0.8);
+  });
+
+  it('keeps a language the user picked', () => {
+    expect(mergePreferences({ language: 'en' }).language).toBe('en');
+    expect(mergePreferences({ language: 'zh-CN' }).language).toBe('zh-CN');
+  });
+
+  it('falls back to the default for a stray value', () => {
+    const bad = ['zh', 'zh-TW', 'en-US', 'EN', 'fr', '', 0, 1, true, null, {}, []];
+    for (const value of bad) {
+      expect(mergePreferences({ language: value }).language, String(value)).toBe('zh-CN');
+    }
+  });
+
+  it('does not move the version for adding a language', () => {
+    // the field degrades to a default on its own, so old defaults stay put
+    const old = { pens: OLD_PENS, defaultPen: 'blue', version: 2 };
+    const merged = mergePreferences(old);
+    expect(merged.version).toBe(2);
+    // the pen migration still ran, which is the check that version 2 still means
+    // "defaults already at the new values" and was not bumped by this change
+    expect(merged.pens).toEqual(OLD_PENS);
+  });
+});

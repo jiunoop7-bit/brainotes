@@ -20,8 +20,17 @@
   --warning: #e5c07b;
   --error: #e06c75;
 
-  --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-editor: 'JetBrains Mono', monospace;
+  /* Latin faces first so English keeps its exact look; the CJK families come
+     before the generic keyword, because a generic `sans-serif` sitting earlier
+     would swallow every Chinese glyph before PingFang or YaHei were tried.
+     Order after that: macOS, Windows, Linux/Noto. */
+  --font-ui:
+    'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC',
+    'Noto Sans CJK SC', 'Source Han Sans SC', 'WenQuanYi Micro Hei', system-ui,
+    -apple-system, sans-serif;
+  --font-editor:
+    'JetBrains Mono', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC',
+    'Noto Sans CJK SC', 'Source Han Sans SC', 'WenQuanYi Micro Hei', monospace;
   --font-brand: 'Instrument Serif', serif;
 
   --topbar-h: 44px;

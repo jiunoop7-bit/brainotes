@@ -2,6 +2,9 @@ import { writable } from 'svelte/store';
 import { browser } from '$app/environment';
 import { STYLE_SPACING } from '$lib/editor/paper';
 import type { ToolId } from '$lib/editor/tools';
+// types only, so this stays a leaf module: the i18n runtime imports preferences,
+// preferences never imports the runtime back
+import { DEFAULT_LOCALE, isLocale, type Locale } from '$lib/i18n/types';
 
 export type PenType = 'ballpoint' | 'fountain' | 'marker' | 'pencil' | 'highlighter';
 export type PaperStyle = 'blank' | 'lines' | 'grid' | 'dots';
@@ -36,6 +39,8 @@ export interface Preferences {
   // a socket to the brainbridge server on this machine, off unless asked for
   bridge: boolean;
   bridgePort: number;
+  // the language of the interface only, never of the notes themselves
+  language: Locale;
   // which defaults the saved values come from, old defaults move to new ones once
   version: number;
 }
@@ -78,6 +83,7 @@ export function defaultPreferences(): Preferences {
     penDiagnostics: false,
     bridge: false,
     bridgePort: 7332,
+    language: DEFAULT_LOCALE,
     version: 2
   };
 }
@@ -154,6 +160,9 @@ export function mergePreferences(stored: unknown): Preferences {
   merged.workspace = oneOf(merged.workspace, ['notes', 'study', 'board'], defaults.workspace);
   merged.pdfDrop = oneOf(merged.pdfDrop, ['ask', 'reference', 'notebook'], defaults.pdfDrop);
   merged.pdfLayout = oneOf(merged.pdfLayout, ['full', 'below', 'beside'], defaults.pdfLayout);
+  // an old install has no language at all, an unknown one is a stray value:
+  // both land on the default, which is why version does not have to move
+  if (!isLocale(merged.language)) merged.language = defaults.language;
   merged.paper.style = oneOf(merged.paper.style, ['blank', 'lines', 'grid', 'dots'], defaults.paper.style);
   merged.paper.color = oneOf(merged.paper.color, ['white', 'cream', 'dark'], defaults.paper.color);
   merged.paper.size = oneOf(merged.paper.size, ['a4', 'letter', 'wide'], defaults.paper.size);
