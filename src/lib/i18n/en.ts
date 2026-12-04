@@ -1,28 +1,35 @@
 // English is the base dictionary. Every other language must cover every key
 // here; the tests fail if one goes missing or if a language invents a key.
 //
-// This round seeds the vocabulary the UI needs. It is deliberately not yet
-// wired into any component: the components keep their English literals until
-// the translation round, so nothing can regress here.
-//
 // Conventions
 //   - Flat keys, dotted by area: `tool.pen`, `toast.bridge.connected`.
 //   - Placeholders are `{name}` and are filled by `translate()`.
 //   - Never put a user's note text, file name or id inside a string; pass it
-//     as a placeholder instead.
-//   - Short labels stay lowercase-with-caps-as-in-English; sentence-case the
-//     long ones as the original does.
+//     as a placeholder instead. That is the rule that keeps a user's own
+//     writing untranslated.
+//   - Keys are grouped by where they appear, so a translator can see a whole
+//     screen at once. The order inside a group follows the visual order.
 
 import type { Dict } from './types';
 
 export const en = {
   // ── brand ────────────────────────────────────────────────────────────────
-  'brand.name': 'braiNOTES',
+  'brand.name': 'LING Note',
 
   // ── workspaces ───────────────────────────────────────────────────────────
   'workspace.notes': 'Notes',
   'workspace.study': 'Study',
   'workspace.board': 'Board',
+
+  // ── words that appear inside other strings ───────────────────────────────
+  'word.notebook': 'Notebook',
+  'word.whiteboard': 'Whiteboard',
+  'word.my-notes': 'My notes',
+  'word.that-notebook': 'That notebook',
+  'word.page': 'page',
+  'word.board': 'board',
+  'word.page-cap': 'Page',
+  'word.board-cap': 'Board',
 
   // ── tools ────────────────────────────────────────────────────────────────
   'tool.select': 'Lasso select',
@@ -53,54 +60,434 @@ export const en = {
   'paper.color.dark': 'Dark',
   'paper.size.a4': 'A4',
   'paper.size.letter': 'Letter',
-  'paper.size.wide': 'Wide',
+  'paper.size.wide': '16:9',
+  'paper.size.wide-slides': '16:9 (slides)',
+  'paper.style': 'Style',
+  'paper.line-spacing': 'Line spacing',
+  'paper.size': 'Page size',
+  'paper.help':
+    'New notebooks start on this paper, a new page takes the paper of the page you are on. The options bar changes that page, dark paper turns it into a blackboard.',
   'paper.spacing': 'Spacing',
+  'paper.paper': 'Paper',
+  'paper.options': 'Paper options',
+  'paper.style-name': '{name} paper',
+  'paper.color-label': 'Paper color',
+  'paper.style-label': 'Paper style',
+  'paper.new-notebooks': 'New notebooks',
+  // the paper and pen strips in the options bar
+  'paper.make-default': 'Make default paper',
+  'paper.new-start': 'New notebooks start on {color} {style} paper',
+  'penoptions.add-favourite': 'Add to favourites',
+  'penoptions.make-default': 'Make default pen',
+  'penoptions.edit': 'Edit favourites...',
+  'penoptions.color': 'Pen color',
+  'penoptions.size-label': 'size',
+  'penoptions.highlighter-size': 'Highlighter size',
+  'penoptions.pen-size': 'Pen size',
+  'penoptions.pen-type': 'Pen type',
+
+  // ── pdf layout ───────────────────────────────────────────────────────────
+  'pdf-layout.full': 'Full page',
+  'pdf-layout.below': 'Notes below',
+  'pdf-layout.beside': 'Notes beside',
 
   // ── top bar ──────────────────────────────────────────────────────────────
   'topbar.rename': 'Rename the notebook',
   'topbar.no-notebook': 'No notebook',
-  'topbar.library': 'Library',
+  'topbar.workspace-hint': '{name} ({shortcut})',
   'topbar.library-hint': 'Your notebooks in this browser',
-  'topbar.import': 'Import',
+  'topbar.library': 'Library',
   'topbar.import-hint': 'Import a PDF or images (Ctrl+O)',
-  'topbar.export': 'Export',
-  'topbar.export-hint': 'Export the notebook',
-  'topbar.undo': 'Undo',
-  'topbar.redo': 'Redo',
-  'topbar.palette': 'Command palette',
-  'topbar.palette-hint': 'Command palette (Ctrl+K)',
-  'topbar.preferences': 'Preferences',
-  'topbar.preferences-hint': 'Preferences (Ctrl+,)',
-  'topbar.present': 'Present',
-  'topbar.present-hint': 'Present in fullscreen (Ctrl+Shift+F)',
-  'topbar.github': 'GitHub',
-  'topbar.texbrain': 'TeXbrain',
+  'topbar.import': 'Import',
   'topbar.texbrain-hint': 'Open {file} in TeXbrain',
+  'topbar.texbrain': 'TeXbrain',
+  'topbar.undo-hint': 'Undo (Ctrl+Z)',
+  'topbar.undo': 'Undo',
+  'topbar.redo-hint': 'Redo (Ctrl+Shift+Z)',
+  'topbar.redo': 'Redo',
+  'topbar.palette-hint': 'Command palette (Ctrl+K)',
+  'topbar.palette': 'Command palette',
+  'topbar.preferences-hint': 'Preferences (Ctrl+,)',
+  'topbar.preferences': 'Preferences',
+  'topbar.present-hint': 'Present in fullscreen (Ctrl+Shift+F)',
+  'topbar.present': 'Present',
+  'topbar.github': 'GitHub',
+  'topbar.export-hint': 'Export the notebook',
+  'topbar.export': 'Export',
+  'topbar.saved-in-browser': 'Saved in this browser',
+  'topbar.save-failed': 'Could not save, the browser storage may be full',
 
-  // ── panels ───────────────────────────────────────────────────────────────
-  'panel.pages': 'Pages',
-  'panel.notebooks': 'Notebooks',
-  'panel.reference': 'Reference',
-  'panel.new-page': 'New page',
-  'panel.duplicate-page': 'Duplicate this page',
-  'panel.delete-page': 'Delete this page',
-  'panel.page-number': 'Page {number}',
-  'panel.search': 'Search',
-  'panel.empty-notebooks': 'No notebooks yet',
-  'panel.empty-pages': 'No pages yet',
+  // ── export menu ──────────────────────────────────────────────────────────
+  'export.pdf-all': 'PDF, all {kind}s',
+  'export.pdf-page': 'PDF, this {kind}',
+  'export.png-page': 'PNG, this {kind}',
+  'export.file': '.brainotes file',
+
+  // ── tool rail ────────────────────────────────────────────────────────────
+  'rail.pages-panel': 'Pages panel',
+  'rail.pages-panel-hint': 'Pages panel (Ctrl+B)',
+  'rail.reference-panel': 'Reference panel',
+  'rail.reference-panel-hint': 'Reference panel (Ctrl+Alt+B)',
+  'rail.tools': 'Tools',
+  'rail.tool-hint': '{name} ({shortcut})',
+
+  // ── options bar ──────────────────────────────────────────────────────────
+  // the last few option strips, dialogs and the drop overlay
+  'options.size-label': 'size',
+  'options.color-label': 'color',
+  'select.loop-hint': 'draw a loop around ink to select it',
+  'eraser.highlighter-only': 'highlighter only',
+  'drop.accept': 'pdfs, images, .brainotes files',
+  'link.title': 'Link TeXbrain project',
+  'options.bar-hint': '{name} options',
+  'options.open-pdf': 'Open a PDF in the reference panel',
+  'options.pick-image': 'Pick an image to place on the page',
+  'options.insert-image': 'Insert image',
+  'options.image-hint': 'or paste one with Ctrl+V, or drop it on the page',
+  'options.open-pdf-button': 'Open a PDF',
+  'options.snip-hint': 'drag a box over the reference page, the clip lands in your notes',
+  'options.laser-hint':
+    'a red line that stays while you draw and fades 1 second after you lift, nothing is kept',
+  'options.hand-hint': 'drag to move around, or hold space with any tool',
+
+  // ── left panel ───────────────────────────────────────────────────────────
+  'left.pages-and-notebooks': 'Pages and notebooks',
+  'left.new-page': 'New page',
+  'left.new': 'New',
+  'left.new-hint': 'New notebook or whiteboard',
+  'left.new-kind-hint': 'New {kind} (Ctrl+Enter)',
+  'left.pages-tab': 'Pages',
+  'left.boards-tab': 'Boards',
+  'left.notebooks-tab': 'Notebooks',
+  'left.new-notebook': 'New notebook',
+  'left.new-whiteboard': 'New whiteboard',
+
+  // ── notebooks panel ──────────────────────────────────────────────────────
+  'notebooks.more': 'More',
+  'notebooks.more-hint': 'Rename or delete',
+  'notebooks.empty': 'Nothing saved here yet',
+  'notebooks.empty-hint': 'Notebooks show up here once you write in them. They stay in this browser.',
+  'notebooks.open-now': 'Open now',
+  'notebooks.open-hint': 'Open {name}',
+
+  // ── pages panel ──────────────────────────────────────────────────────────
+  'pages.new-aria': 'New {word}',
+  'pages.new-hint': 'New {word} (Ctrl+Enter)',
+  'pages.page-aria': '{word} {number}',
+  'pages.page-hint': '{word} {number}',
+
+  // ── panel tabs ───────────────────────────────────────────────────────────
+  'tabs.close': 'Close',
+  'tabs.close-hint': 'Close {name}',
+
+  // ── right panel ──────────────────────────────────────────────────────────
+  'right.reference': 'Reference',
+  'right.open-reference': 'Open a reference',
+  'right.open-hint': 'Open a PDF or an image to read on the side',
+  'right.nothing-open': 'Nothing open on the side',
+  'right.drop-hint': 'drop a pdf here to read it next to your notes',
 
   // ── status bar ───────────────────────────────────────────────────────────
+  'status.fit-hint': 'Fit the page width (Ctrl+0)',
+  'status.device-hint': 'What drew last: a pen, a mouse or a finger',
   'status.zoom': 'Zoom',
   'status.page': 'Page',
   'status.pen-pressure': 'Pressure',
   'status.saved': 'Saved',
   'status.saving': 'Saving…',
+  'status.ready': 'Ready',
+  'status.not-saved': 'Not saved',
+  'status.device.pen': 'pen',
+  'status.device.mouse': 'mouse',
+  'status.device.touch': 'touch',
+  'status.page-of': '{kind} {number} of {total}',
+  'status.items.one': 'item',
+  'status.items.other': 'items',
+  'status.bridge.label': 'Bridge',
+  'status.bridge.connected-hint':
+    'Connected to brainbridge on port {port}. Click to switch the bridge off',
+  'status.bridge.connecting-hint':
+    'brainbridge is not running on port {port}. It starts with the MCP client it is added to, or run brainbridge in a terminal. If the browser asks whether this site may connect to apps on this device, allow it. Click to switch the bridge off',
+  'status.bridge.taken-hint':
+    'Another tab took over the bridge, Bridge: connect in the palette takes it back. Click to switch it off',
+  'status.bridge.waiting': 'waiting for brainbridge on port {port}',
+  'status.bridge.connected': 'connected',
+  'status.bridge.taken': 'another tab has it',
+  'status.made-with': 'made with ♥ by',
+
+  // ── time and counts ──────────────────────────────────────────────────────
+  'time.just-now': 'just now',
+  'time.minutes-ago': '{count} min ago',
+  'time.hours-ago': '{count} h ago',
+  'time.yesterday': 'yesterday',
+  'time.days-ago': '{count} days ago',
+  'time.month-ago': 'a month ago',
+  'time.months-ago': '{count} months ago',
+  'count.pages.one': '1 {word}',
+  'count.pages.other': '{count} {word}s',
+
+  // ── command palette ──────────────────────────────────────────────────────
+  'palette.placeholder': 'Type a command...',
+  'palette.no-match': 'No matching commands',
+  'palette.label': 'Command',
+
+  // ── menu ─────────────────────────────────────────────────────────────────
+  'menu.open': 'Open',
+  'menu.rename': 'Rename',
+  'menu.delete': 'Delete',
+  'menu.duplicate': 'Duplicate',
+  'menu.export': 'Export',
+  'menu.close': 'Close',
+  'menu.copy': 'Copy',
+  'menu.cut': 'Cut',
+  'menu.paste': 'Paste',
+  'menu.select-all': 'Select all',
+  'menu.undo': 'Undo',
+  'menu.redo': 'Redo',
+  'menu.new-page': 'New page',
+  'menu.move-up': 'Move up',
+  'menu.move-down': 'Move down',
+  'menu.duplicate-page': 'Duplicate {kind}',
+  'menu.use-paper-on-all': 'Use this paper on all {kind}s',
+  'menu.delete-page': 'Delete {kind}',
+
+  // ── dialogs, shared ──────────────────────────────────────────────────────
+  'dialog.ok': 'OK',
+  'dialog.cancel': 'Cancel',
+  'dialog.confirm': 'Confirm',
+  'dialog.close': 'Close',
+  'dialog.save': 'Save',
+  'dialog.done': 'Done',
+  'dialog.rename.title': 'Rename',
+  'dialog.rename.notebook': 'Notebook name',
+  'dialog.rename.page': 'Page name',
+  'dialog.confirm.title': 'Are you sure?',
+  'dialog.shortcuts.title': 'Keyboard shortcuts',
+  // shortcuts dialog: one entry per row, keys stay as they are
+  'shortcuts.description': 'Every key the app listens to.',
+  'shortcuts.group.tools': 'Tools',
+  'shortcuts.group.pages': 'Pages',
+  'shortcuts.group.edit': 'Edit',
+  'shortcuts.group.view': 'View',
+  'shortcuts.group.app': 'App',
+  'shortcuts.hand-held': 'Hand while held',
+  'shortcuts.shift-shape': 'Straight lines, squares and circles',
+  'shortcuts.new-page': 'New page',
+  'shortcuts.next-page': 'Next page',
+  'shortcuts.previous-page': 'Previous page',
+  'shortcuts.board-arrows': 'Previous / next page on a whiteboard or in Board, with nothing selected',
+  'shortcuts.undo': 'Undo',
+  'shortcuts.redo': 'Redo (also Ctrl+Y)',
+  'shortcuts.select-all': 'Select all on the page',
+  'shortcuts.shift-click': 'Add to the selection or take out of it',
+  'shortcuts.copy': 'Copy the selection',
+  'shortcuts.cut': 'Cut the selection',
+  'shortcuts.paste': 'Paste items, a picture or text',
+  'shortcuts.duplicate': 'Duplicate the selection',
+  'shortcuts.delete': 'Delete the selection (Backspace too)',
+  'shortcuts.arrows-move': 'Move the selection, Shift for bigger steps',
+  'shortcuts.escape': 'Cancel, close, leave present',
+  'shortcuts.zoom-in': 'Zoom in',
+  'shortcuts.zoom-out': 'Zoom out',
+  'shortcuts.zoom-fit': 'Fit the page width',
+  'shortcuts.zoom-wheel': 'Zoom the notes or the pdf on the side',
+  'shortcuts.pages-panel': 'Pages panel',
+  'shortcuts.reference-panel': 'Reference panel',
+  'shortcuts.workspaces': 'Notes, Study, Board',
+  'shortcuts.present': 'Present in fullscreen',
+  'shortcuts.palette': 'Command palette',
+  'shortcuts.import': 'Import a PDF or images',
+  'shortcuts.preferences': 'Preferences',
+  'shortcuts.this-list': 'This list',
+  'dialog.preferences.title': 'Preferences',
+  'dialog.link.title': 'Link',
+  'dialog.link.url': 'Address',
+  'dialog.link.text': 'Text',
+  'dialog.pdf.title': 'PDF',
+  // pdf dialog, shown when a pdf is dropped or opened
+  'pdfdialog.open': 'Open {name}',
+  'pdfdialog.open-many': 'Open {count} pdfs',
+  'pdfdialog.description': 'Read it next to your notes, or write right on its pages.',
+  'pdfdialog.read-title': 'Read on the side',
+  'pdfdialog.read-text': 'Opens in the reference panel. Snip parts of it into your notes.',
+  'pdfdialog.write-title': 'Write on it',
+  'pdfdialog.write-text': 'Every page of it becomes a page you can write on.',
+  'pdfdialog.layout': 'Layout',
+  'pdfdialog.where': 'Where the pages go',
+  'pdfdialog.target-new': 'New notebook',
+  'pdfdialog.target-append': 'This notebook',
+  'pdfdialog.target-append-hint': 'After the last page of the notebook that is open',
+  'pdfdialog.always': 'Always do this',
+  'pdfdialog.always-hint': 'Change it again in Preferences, General',
+
+  // ── confirmation dialogs the app opens itself ────────────────────────────
+  'confirm.delete-notebook': 'Delete notebook',
+  'confirm.delete-board': 'Delete whiteboard',
+  'confirm.delete-notebook-message': '"{name}" goes away with all its {what}. This can\'t be undone.',
+
+  // ── rename dialog ────────────────────────────────────────────────────────
+  'rename.name': 'Name',
+  'rename.title-hint': 'Rename notebook',
+
+  // ── link dialog ──────────────────────────────────────────────────────────
+  'link.description': 'The TeXbrain project these notes are written up in. Leave it empty to unlink.',
+  'link.link': 'Link',
+  'link.unlink': 'Unlink',
+  'rename.description': 'Give it a name you will recognise later.',
+  'link.project-name': 'Project name',
+  'link.title-hint': 'Link TeXbrain project',
+
+  // ── pdf dialog ───────────────────────────────────────────────────────────
+  'pdfdialog.read-on-side': 'Read on the side',
+  'pdfdialog.read-on-side-hint': 'Opens in the reference panel. Snip parts of it into your notes.',
+  'pdfdialog.write-on-it': 'Write on it',
+  'pdfdialog.write-on-it-hint': 'Every page of it becomes a page you can write on.',
+  'pdfdialog.where-pages-go': 'Where the pages go',
+  'pdfdialog.after-last-page': 'After the last page of the notebook that is open',
+  'pdfdialog.change-in-prefs': 'Change it again in Preferences, General',
+  'pdfdialog.open-hint': 'Open {title}',
+
+  // ── preferences dialog ───────────────────────────────────────────────────
+  'prefs.title-hint': 'Preferences',
+  'prefs.categories': 'Categories',
+  'prefs.general': 'General',
+  'prefs.input': 'Input',
+  'prefs.paper': 'Paper',
+  'prefs.pens': 'Pens',
+  'prefs.tools': 'Tools',
+  'prefs.language': 'Language',
+  'prefs.language.hint': 'The language of the interface. Your notes are never translated.',
+  'prefs.language.en': 'English',
+  'prefs.language.zh-CN': '简体中文',
+
+  // ── general preferences ──────────────────────────────────────────────────
+  'general.about': 'About',
+  'general.bridge': 'Bridge',
+  'general.github': 'GitHub',
+  'general.imprint': 'Imprint',
+  'general.pdfs': 'PDFs',
+  'general.privacy': 'Privacy',
+  'general.start': 'Start',
+  'general.terms': 'Terms',
+  'general.pdf-layout-hint': 'How a pdf page is laid out to write on it',
+  'general.workspace': 'Workspace',
+  'general.default-workspace': 'Default workspace',
+  'general.workspace-hint':
+    'The workspace the app opens in. Ctrl+1, 2 and 3 switch between them at any time.',
+  'general.dropped-pdf': 'Dropped PDF',
+  'general.pdf-drop-label': 'What a dropped pdf does',
+  'general.pdf-drop-ask': 'Ask every time',
+  'general.pdf-drop-reference': 'Read it on the side',
+  'general.pdf-drop-notebook': 'Write on it',
+  'general.pdf-drop-hint':
+    'Read it on the side opens the pdf in the reference panel, next to your notes. Write on it turns it into a notebook with the pdf pages as paper.',
+  'general.layout': 'Layout',
+  'general.layout-help': 'A full page, or the pdf page with lined room for notes below or beside it.',
+  'general.bridge-help':
+    'Lets Claude Code or another coding agent read and write your notebooks through brainbridge, a small server running on this machine. The tab talks to it over 127.0.0.1 only and the status bar shows what it does. Opening the app with ?bridge in the address switches it on for that tab.',
+  'general.port': 'Port',
+  'general.bridge-port': 'Bridge port',
+  'general.port-help': 'The port brainbridge listens on, 7332 unless it was started with another one.',
+  'general.about-text': '{app} is open source under the MIT license. Your notes stay in this browser.',
+
+  // ── input preferences ────────────────────────────────────────────────────
+  'input.touch': 'Touch',
+  // labels of the input preferences; the hints below them already exist
+  'input.finger-draws': 'Finger draws',
+  'input.pressure-label': 'Pressure sensitivity',
+  'input.smoothing-label': 'Smoothing',
+  'input.hold-to-snap': 'Hold to snap',
+  'input.hold-to-snap-label': 'Hold to snap shapes',
+  'input.ink-trail': 'System ink trail',
+  'input.ink-trail-label': 'System ink trail',
+  'input.diagnostics': 'Pen diagnostics',
+  'input.diagnostics-label': 'Pen diagnostics',
+  'input.pressure': 'Pressure',
+  'input.smoothing': 'Smoothing',
+  'input.pen': 'Pen',
+  'input.finger-hint':
+    'Off: only the pen writes, a finger moves and zooms the page. On: a finger writes too, two fingers still move.',
+  'input.pressure-hint':
+    'How much pressing harder makes the line thicker. Zero draws every line at the same width.',
+  'input.smoothing-hint':
+    'Evens out a shaky hand while you write and once more when you lift the pen. The line always reaches the pen, a lot of it rounds small corners. Zero draws exactly what the pen sends.',
+  'input.snap-hint':
+    'Hold the pen still at the end of a stroke and it turns into a clean line, arrow, rectangle or ellipse.',
+  'input.ink-trail-hint':
+    'Lets the system draw the newest bit of a pen line ahead of the page, so the ink sits right under the pen. Only some browsers on Windows have it. Turn it off if the tip looks wrong.',
+  'input.diagnostics-hint':
+    'Shows a small box in the corner of the page with what the pen and the browser report while you write: events and samples per second, pressure, and whether the fast drawing paths are on. Handy when the pen feels slow.',
+
+  // ── pens preferences ─────────────────────────────────────────────────────
+  'pens.favourite': 'Favourite pens',
+  'pens.type-column': 'type',
+  'pens.color-column': 'color',
+  'pens.size-column': 'size',
+  'pens.default-column': 'default',
+  'pens.pen-type': 'Pen type',
+  'pens.pen-color': 'Pen color',
+  'pens.pen-size': 'Pen size',
+  'pens.add': 'Add pen',
+  'pens.help':
+    'These are the chips in the options bar. The default pen is the one in your hand when the app opens.',
+  'pens.default': 'Default pen',
+  'pens.make-default': 'Make this the default pen',
+  'pens.remove': 'Remove this pen',
+  'pens.ready': 'This pen is ready every time the app opens',
+
+  // ── tools preferences ────────────────────────────────────────────────────
+  'tools.rail': 'Tool rail',
+  'tools.show': 'Show {name}',
+  'tools.rail-hint':
+    'A hidden tool leaves the rail and its key does nothing. Holding space still gives the hand.',
+
+  // ── options row components ───────────────────────────────────────────────
+  'eraser.mode': 'Eraser mode',
+  'penchips.favourite': 'Favourite pens',
+  'penchips.pen-hint': '{type} {color} {size}',
+  'penoptions.options': 'Pen options',
+  'penoptions.hint': 'Favourites and default pen',
+  'select.delete-hint': 'Delete the selection (Delete)',
+  'select.duplicate-hint': 'Duplicate the selection (Ctrl+D)',
+  'shape.label': 'Shape',
+  'swatch.any-color': 'Any color',
 
   // ── zoom ─────────────────────────────────────────────────────────────────
   'zoom.in': 'Zoom in',
   'zoom.out': 'Zoom out',
   'zoom.reset': 'Fit the page width',
-  'zoom.fit': 'Fit',
+  'zoom.in-hint': 'Zoom in (Ctrl+=)',
+  'zoom.out-hint': 'Zoom out (Ctrl+-)',
+  'zoom.wheel-in-hint': 'Zoom in (Ctrl+wheel)',
+  'zoom.wheel-out-hint': 'Zoom out (Ctrl+wheel)',
+  'zoom.fit-hint': 'Fit the page width (Ctrl+0)',
+
+  // ── reference readers ────────────────────────────────────────────────────
+  'ref.snip-hint': 'drag over a page to snip',
+  'ref.fit-width': 'Fit the width',
+  'ref.image-gone': 'This picture is not stored any more.',
+  'ref.pdf-unreadable': 'This pdf could not be read.',
+  'ref.page-label': 'Page',
+  'ref.page-hint': 'Page {n}',
+  'ref.page-menu': 'Page {n} menu',
+  'ref.type-page': 'Type a page and press Enter',
+
+  // ── welcome ──────────────────────────────────────────────────────────────
+  'welcome.recent': 'Recent',
+  // welcome screen
+  'welcome.description': 'Write by hand, keep the pdf next to your notes. Everything stays in this browser.',
+  'welcome.new-notebook': 'New notebook',
+  'welcome.new-whiteboard': 'New whiteboard',
+  'welcome.open-pdf': 'Open PDF',
+  'welcome.open-file': 'Open .brainotes',
+  'welcome.drop-hint': 'or drop a pdf, an image or a .brainotes file anywhere',
+  'welcome.tagline':
+    'Write by hand, keep the pdf next to your notes. Everything stays in this browser.',
+  'welcome.privacy': 'Privacy',
+  'welcome.terms': 'Terms',
+  'welcome.imprint': 'Imprint',
+  'welcome.legal': 'Legal',
+  'welcome.open-file-hint': 'Open a notebook saved as a .brainotes file',
 
   // ── commands (palette) ───────────────────────────────────────────────────
   'command.category.notebook': 'Notebook',
@@ -146,65 +533,16 @@ export const en = {
   'command.preferences': 'Preferences',
   'command.bridge-connect': 'Bridge: connect',
   'command.bridge-disconnect': 'Bridge: disconnect',
-
-  // ── menus ────────────────────────────────────────────────────────────────
-  'menu.rename': 'Rename',
-  'menu.duplicate': 'Duplicate',
-  'menu.delete': 'Delete',
-  'menu.export': 'Export',
-  'menu.close': 'Close',
-  'menu.open': 'Open',
-
-  // ── dialogs ──────────────────────────────────────────────────────────────
-  'dialog.ok': 'OK',
-  'dialog.cancel': 'Cancel',
-  'dialog.confirm': 'Confirm',
-  'dialog.close': 'Close',
-  'dialog.save': 'Save',
-  'dialog.done': 'Done',
-  'dialog.rename.title': 'Rename',
-  'dialog.rename.notebook': 'Notebook name',
-  'dialog.rename.page': 'Page name',
-  'dialog.confirm.title': 'Are you sure?',
-  'dialog.shortcuts.title': 'Keyboard shortcuts',
-  'dialog.preferences.title': 'Preferences',
-  'dialog.link.title': 'Link',
-  'dialog.link.url': 'Address',
-  'dialog.link.text': 'Text',
-  'dialog.pdf.title': 'PDF',
-
-  // ── preferences ──────────────────────────────────────────────────────────
-  'prefs.general': 'General',
-  'prefs.input': 'Input',
-  'prefs.paper': 'Paper',
-  'prefs.pens': 'Pens',
-  'prefs.tools': 'Tools',
-  'prefs.language': 'Language',
-  'prefs.language.hint': 'The language of the interface. Your notes are never translated.',
-  'prefs.language.en': 'English',
-  'prefs.language.zh-CN': '简体中文',
-  'prefs.finger-draws': 'Draw with a finger',
-  'prefs.pressure': 'Pen pressure',
-  'prefs.smoothing': 'Stroke smoothing',
-  'prefs.hold-to-snap': 'Hold to snap',
-  'prefs.ink-trail': 'Ink trail',
-  'prefs.pen-diagnostics': 'Pen diagnostics',
-  'prefs.bridge': 'Bridge',
-  'prefs.bridge-port': 'Bridge port',
-  'prefs.pdf-drop': 'What a dropped PDF becomes',
-  'prefs.pdf-layout': 'How a PDF page is laid out',
-  'prefs.default-pen': 'Default pen',
-
-  // ── import / export ──────────────────────────────────────────────────────
-  'io.import': 'Import',
-  'io.export': 'Export',
-  'io.import.pdf': 'Import a PDF',
-  'io.import.image': 'Import an image',
-  'io.export.pdf': 'Export as PDF',
-  'io.export.png': 'Export as PNG',
-  'io.export.file': 'Export a .brainotes file',
+  // built dynamically from a workspace, paper or tool name
+  'command.workspace': 'Workspace: {name}',
+  'command.paper': 'Paper: {name}',
+  'command.paper-color': 'Paper color: {name}',
+  'command.tool': 'Tool: {name}',
+  'command.category.tools': 'Tools',
 
   // ── toasts ───────────────────────────────────────────────────────────────
+  'toast.pen.favourite-added': 'Added to your favourite pens',
+  'toast.pen.favourite-exists': 'That pen is already a favourite',
   'toast.bridge.connected': 'Bridge connected',
   'toast.bridge.disconnected': 'Bridge disconnected',
   'toast.bridge.permission':
@@ -212,36 +550,49 @@ export const en = {
   'toast.bridge.taken-over': 'Another tab took over the bridge',
   'toast.open-notebook-first': 'Open a notebook first',
   'toast.export.running': 'An export is already running',
-  'toast.export.start': 'Exporting {label}…',
+  'toast.export.start': 'Exporting {label}...',
   'toast.export.done': 'Exported {label}',
   'toast.export.stopped': 'The {label} export stopped before it was done',
   'toast.export.failed': 'The {label} could not be exported',
   'toast.image.store-failed': 'That picture could not be stored in the browser',
   'toast.image.read-failed': 'That picture could not be read',
+  'toast.file.store-failed': '{name} could not be stored in the browser',
   'toast.import.unsupported': 'Only pdfs, pictures and .brainotes files can be imported',
   'toast.storage.error': 'Something went wrong with the browser storage',
   'toast.storage.page-read-failed': 'Page {page} could not be read from the browser storage',
-  'toast.storage.full-retrying': 'Could not save, the browser storage may be full. Trying again…',
-  'toast.storage.kept-until-fixed': 'The last changes to "{name}" are kept until the browser storage works again',
+  'toast.storage.full-retrying': 'Could not save, the browser storage may be full. Trying again...',
+  'toast.storage.kept-until-fixed':
+    'The last changes to "{name}" are kept until the browser storage works again',
   'toast.storage.could-not-store': 'The last changes to "{name}" could not be stored',
-  'toast.storage.unavailable': 'This browser does not let brainotes keep your notes',
+  'toast.storage.not-there': 'That notebook is not there any more',
+  'toast.storage.pending-changes':
+    '{name} has changes the browser storage did not take yet, try again in a moment',
+  'toast.storage.open-elsewhere': '{name} is open in another tab',
+  'toast.storage.unavailable': 'This browser does not let the app keep your notes',
   'toast.notebook.open-elsewhere-rename': '{name} is open in another tab, rename it there',
   'toast.notebook.open-elsewhere-close': '{name} is open in another tab, close it there first',
-  'toast.notebook.opening': 'Opening {name}…',
-  'toast.notebook.needs-newer': '{name} needs a newer braiNOTES',
-  'toast.notebook.unreadable': '{name} is not a notebook braiNOTES can read',
-  'toast.pdf.reading': 'Reading {name}…',
+  'toast.notebook.opening': 'Opening {name}...',
+  'toast.notebook.needs-newer': '{name} needs a newer version of the app',
+  'toast.notebook.unreadable': '{name} is not a notebook the app can read',
+  'toast.pdf.reading': 'Reading {name}...',
   'toast.pdf.locked': '{name} is locked with a password',
   'toast.pdf.unreadable': '{name} could not be read as a pdf',
   'toast.canvas.draw-failed': 'Drawing the page failed: {reason}',
+  'toast.present.fullscreen-denied': 'This browser did not allow fullscreen',
+  'toast.reference.only-pdf-pictures': 'Only pdfs and pictures can be read on the side',
+  'toast.reference.open-pdf-first': 'Open a pdf on the side to snip from it',
+  'toast.reference.pdf-clip-failed': 'That part of the pdf could not be cut out',
+  'toast.reference.image-clip-failed': 'That part of the picture could not be cut out',
+  'toast.reference.source-gone': 'The pdf this clip came from is not stored any more',
 
-  // ── errors ───────────────────────────────────────────────────────────────
+  // ── errors that reach the interface ──────────────────────────────────────
   'error.file.not-zip': 'not a zip file',
   'error.file.not-brainotes': 'not a brainotes file',
   'error.file.newer-version': 'made by a newer version',
   'error.file.broken-notebook': 'the notebook in it is broken',
   'error.page-not-found': 'Page not found',
   'error.generic': 'Something went wrong',
+  'error.back': 'Back to {app}',
 
   // ── accessibility labels ─────────────────────────────────────────────────
   'a11y.close': 'Close',

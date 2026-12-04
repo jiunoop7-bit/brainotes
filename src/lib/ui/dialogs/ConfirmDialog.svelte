@@ -1,5 +1,6 @@
 <script lang="ts">
   import Dialog from '../Dialog.svelte';
+  import { t } from '$lib/i18n';
 
   let {
     title,
@@ -26,7 +27,7 @@
 
 <Dialog {title} description={message} width={380} {onclose}>
   {#snippet footer()}
-    <button class="dialog-btn" onclick={onclose}>Cancel</button>
+    <button class="dialog-btn" onclick={onclose}>{$t('dialog.cancel')}</button>
     <button class="dialog-btn primary" class:danger onclick={apply}>{confirm}</button>
   {/snippet}
 </Dialog>

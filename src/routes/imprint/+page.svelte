@@ -3,10 +3,10 @@
 </script>
 
 <svelte:head>
-  <title>Imprint | braiNOTES</title>
+  <title>版本信息 | LING Note</title>
   <meta name="description" content="Legal notice and contact information for braiNOTES, free handwritten notes in the browser by Braian Plaku." />
   <link rel="canonical" href="https://notes.swimmingbrain.dev/imprint" />
-  <meta property="og:title" content="Imprint | braiNOTES" />
+  <meta property="og:title" content="版本信息 | LING Note" />
   <meta property="og:url" content="https://notes.swimmingbrain.dev/imprint" />
 </svelte:head>
 
@@ -15,7 +15,7 @@
     <div class="nav-inner">
       <a href="/" class="logo" data-sveltekit-reload>
         <span class="logo-mark"><Logo size={24} /></span>
-        <span class="logo-name">braiNOTES</span>
+        <span class="logo-name">LING Note</span>
       </a>
     </div>
   </nav>
@@ -51,7 +51,7 @@
   </div>
 
   <footer class="footer">
-    <a href="/" data-sveltekit-reload>&larr; Back to braiNOTES</a>
+    <a href="/" data-sveltekit-reload>&larr; 返回 LING Note</a>
   </footer>
 </div>
 

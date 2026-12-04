@@ -1,97 +1,109 @@
 <script lang="ts">
   import Dialog from '../Dialog.svelte';
   import { tools } from '$lib/editor/tools';
+  import { t } from '$lib/i18n';
+  import type { Key } from '$lib/i18n/en';
 
   let { onclose }: { onclose: () => void } = $props();
 
   interface Shortcut {
     keys: string[];
-    what: string;
+    // a dictionary key; the keys themselves are drawn as they are
+    whatKey: Key;
+    // set when the row names a tool, so the tool table stays the only source
+    toolId?: string;
   }
 
   // the map shortcuts.ts binds, a '/' between keys means either one
-  const groups: { name: string; items: Shortcut[] }[] = [
+  const groups: { nameKey: Key; items: Shortcut[] }[] = [
     {
-      name: 'Tools',
+      nameKey: 'shortcuts.group.tools',
       items: [
-        ...tools.map((tool) => ({ keys: [tool.shortcut], what: tool.label })),
-        { keys: ['Space'], what: 'Hand while held' },
-        { keys: ['Shift'], what: 'Straight lines, squares and circles' }
+        ...tools.map((tool) => ({
+          keys: [tool.shortcut],
+          whatKey: tool.labelKey as Key,
+          toolId: tool.id
+        })),
+        { keys: ['Space'], whatKey: 'shortcuts.hand-held' },
+        { keys: ['Shift'], whatKey: 'shortcuts.shift-shape' }
       ]
     },
     {
-      name: 'Pages',
+      nameKey: 'shortcuts.group.pages',
       items: [
-        { keys: ['Ctrl', 'Enter'], what: 'New page' },
-        { keys: ['PageDown'], what: 'Next page' },
-        { keys: ['PageUp'], what: 'Previous page' },
-        { keys: ['←/→'], what: 'Previous / next page on a whiteboard or in Board, with nothing selected' }
+        { keys: ['Ctrl', 'Enter'], whatKey: 'shortcuts.new-page' },
+        { keys: ['PageDown'], whatKey: 'shortcuts.next-page' },
+        { keys: ['PageUp'], whatKey: 'shortcuts.previous-page' },
+        { keys: ['←/→'], whatKey: 'shortcuts.board-arrows' },
       ]
     },
     {
-      name: 'Edit',
+      nameKey: 'shortcuts.group.edit',
       items: [
-        { keys: ['Ctrl', 'Z'], what: 'Undo' },
-        { keys: ['Ctrl', 'Shift', 'Z'], what: 'Redo (also Ctrl+Y)' },
-        { keys: ['Ctrl', 'A'], what: 'Select all on the page' },
-        { keys: ['Shift', 'Click'], what: 'Add to the selection or take out of it' },
-        { keys: ['Ctrl', 'C'], what: 'Copy the selection' },
-        { keys: ['Ctrl', 'X'], what: 'Cut the selection' },
-        { keys: ['Ctrl', 'V'], what: 'Paste items, a picture or text' },
-        { keys: ['Ctrl', 'D'], what: 'Duplicate the selection' },
-        { keys: ['Delete'], what: 'Delete the selection (Backspace too)' },
-        { keys: ['←↑→↓'], what: 'Move the selection, Shift for bigger steps' },
-        { keys: ['Escape'], what: 'Cancel, close, leave present' }
+        { keys: ['Ctrl', 'Z'], whatKey: 'shortcuts.undo' },
+        { keys: ['Ctrl', 'Shift', 'Z'], whatKey: 'shortcuts.redo' },
+        { keys: ['Ctrl', 'A'], whatKey: 'shortcuts.select-all' },
+        { keys: ['Shift', 'Click'], whatKey: 'shortcuts.shift-click' },
+        { keys: ['Ctrl', 'C'], whatKey: 'shortcuts.copy' },
+        { keys: ['Ctrl', 'X'], whatKey: 'shortcuts.cut' },
+        { keys: ['Ctrl', 'V'], whatKey: 'shortcuts.paste' },
+        { keys: ['Ctrl', 'D'], whatKey: 'shortcuts.duplicate' },
+        { keys: ['Delete'], whatKey: 'shortcuts.delete' },
+        { keys: ['←↑→↓'], whatKey: 'shortcuts.arrows-move' },
+        { keys: ['Escape'], whatKey: 'shortcuts.escape' }
       ]
     },
     {
-      name: 'View',
+      nameKey: 'shortcuts.group.view',
       items: [
-        { keys: ['Ctrl', '='], what: 'Zoom in' },
-        { keys: ['Ctrl', '-'], what: 'Zoom out' },
-        { keys: ['Ctrl', '0'], what: 'Fit the page width' },
-        { keys: ['Ctrl', 'Wheel'], what: 'Zoom the notes or the pdf on the side' },
-        { keys: ['Ctrl', 'B'], what: 'Pages panel' },
-        { keys: ['Ctrl', 'Alt', 'B'], what: 'Reference panel' },
-        { keys: ['Ctrl', '1/2/3'], what: 'Notes, Study, Board' },
-        { keys: ['Ctrl', 'Shift', 'F'], what: 'Present in fullscreen' }
+        { keys: ['Ctrl', '='], whatKey: 'shortcuts.zoom-in' },
+        { keys: ['Ctrl', '-'], whatKey: 'shortcuts.zoom-out' },
+        { keys: ['Ctrl', '0'], whatKey: 'shortcuts.zoom-fit' },
+        { keys: ['Ctrl', 'Wheel'], whatKey: 'shortcuts.zoom-wheel' },
+        { keys: ['Ctrl', 'B'], whatKey: 'shortcuts.pages-panel' },
+        { keys: ['Ctrl', 'Alt', 'B'], whatKey: 'shortcuts.reference-panel' },
+        { keys: ['Ctrl', '1/2/3'], whatKey: 'shortcuts.workspaces' },
+        { keys: ['Ctrl', 'Shift', 'F'], whatKey: 'shortcuts.present' }
       ]
     },
     {
-      name: 'App',
+      nameKey: 'shortcuts.group.app',
       items: [
-        { keys: ['Ctrl', 'K'], what: 'Command palette' },
-        { keys: ['Ctrl', 'O'], what: 'Import a PDF or images' },
-        { keys: ['Ctrl', ','], what: 'Preferences' },
-        { keys: ['?'], what: 'This list' }
+        { keys: ['Ctrl', 'K'], whatKey: 'shortcuts.palette' },
+        { keys: ['Ctrl', 'O'], whatKey: 'shortcuts.import' },
+        { keys: ['Ctrl', ','], whatKey: 'shortcuts.preferences' },
+        { keys: ['?'], whatKey: 'shortcuts.this-list' }
       ]
     }
   ];
 </script>
 
-<Dialog title="Keyboard shortcuts" description="Every key the app listens to." width={720} {onclose}>
+<Dialog
+  title={$t('dialog.shortcuts.title')}
+  description={$t('shortcuts.description')}
+  width={720}
+  {onclose}>
   <div class="columns">
-    {#each groups as group (group.name)}
+    {#each groups as group (group.nameKey)}
       <section class="group">
-        <h3 class="group-name">{group.name}</h3>
-        {#each group.items as item (item.what)}
+        <h3 class="group-name">{$t(group.nameKey)}</h3>
+        {#each group.items as item (item.whatKey)}
           <div class="row">
             <span class="keys">
               {#each item.keys as key, i (i)}
                 {#if i > 0}<span class="plus">+</span>{/if}<kbd>{key}</kbd>
               {/each}
             </span>
-            <span class="what">{item.what}</span>
+            <span class="what">{$t(item.whatKey)}</span>
           </div>
         {/each}
       </section>
     {/each}
   </div>
   {#snippet footer()}
-    <button class="dialog-btn" onclick={onclose}>Close</button>
+    <button class="dialog-btn" onclick={onclose}>{$t('dialog.close')}</button>
   {/snippet}
 </Dialog>
-
 <style>
   .columns {
     columns: 2;

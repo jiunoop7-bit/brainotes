@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n';
   import { page } from '$app/state';
   import Logo from '$lib/ui/Logo.svelte';
 
@@ -6,7 +7,7 @@
 </script>
 
 <svelte:head>
-  <title>{missing ? 'Not found' : 'Error'} | braiNOTES</title>
+  <title>{missing ? $t('error.page-not-found') : $t('error.generic')} | {$t('brand.name')}</title>
 </svelte:head>
 
 <div class="error-page">
@@ -14,7 +15,7 @@
     <span class="error-icon"><Logo size={40} /></span>
     <h1>{page.status}</h1>
     <p>{missing ? 'There is no page at this address.' : page.error?.message}</p>
-    <a href="/" data-sveltekit-reload>&larr; Back to braiNOTES</a>
+    <a href="/" data-sveltekit-reload>&larr; {$t('error.back', { app: $t('brand.name') })}</a>
   </div>
 </div>
 

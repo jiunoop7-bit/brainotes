@@ -2,6 +2,8 @@
   import { tools } from '$lib/editor/tools';
   import { activeTool, panels, toggleLeftPanel, toggleRightPanel } from '$lib/stores/app';
   import { preferences } from '$lib/stores/preferences';
+  import { t } from '$lib/i18n';
+  import type { Key } from '$lib/i18n/en';
   import Icon from './Icon.svelte';
 
   const shown = $derived(tools.filter((tool) => $preferences.tools[tool.id]));
@@ -14,14 +16,14 @@
   });
 </script>
 
-<div class="tool-rail" role="toolbar" aria-label="Tools" aria-orientation="vertical">
+<div class="tool-rail" role="toolbar" aria-label={$t('rail.tools')} aria-orientation="vertical">
   <div class="tools">
     {#each shown as tool (tool.id)}
       <button
         class="tool-btn"
         class:active={$activeTool === tool.id}
-        title="{tool.label} ({tool.shortcut})"
-        aria-label={tool.label}
+        title={$t('rail.tool-hint', { name: $t(tool.labelKey as Key), shortcut: tool.shortcut })}
+        aria-label={$t(tool.labelKey as Key)}
         aria-pressed={$activeTool === tool.id}
         onclick={() => activeTool.set(tool.id)}>
         <Icon name={tool.icon} size={15} />
@@ -33,8 +35,8 @@
     <button
       class="tool-btn"
       class:on={$panels.leftOpen}
-      title="Pages panel (Ctrl+B)"
-      aria-label="Pages panel"
+      title={$t('rail.pages-panel-hint')}
+      aria-label={$t('rail.pages-panel')}
       aria-pressed={$panels.leftOpen}
       onclick={toggleLeftPanel}>
       <Icon name="panelLeft" size={15} />
@@ -42,8 +44,8 @@
     <button
       class="tool-btn"
       class:on={$panels.rightOpen}
-      title="Reference panel (Ctrl+Alt+B)"
-      aria-label="Reference panel"
+      title={$t('rail.reference-panel-hint')}
+      aria-label={$t('rail.reference-panel')}
       aria-pressed={$panels.rightOpen}
       onclick={toggleRightPanel}>
       <Icon name="panelRight" size={15} />

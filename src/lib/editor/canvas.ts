@@ -24,6 +24,7 @@ import { keepPdfs, setPdfLoader } from '$lib/pdf/pdf';
 import * as storage from '$lib/storage/db';
 import type { PageLoader } from '$lib/storage/loader';
 import type { Saver } from '$lib/storage/saver';
+import { tNow } from '$lib/i18n';
 import {
   activeTool,
   addToast,
@@ -328,7 +329,12 @@ export function mountCanvas(host: HTMLElement, onscroll: (start: number, size: n
     scroll: onscroll,
     near: (first, last) => session?.loader.near(first, last),
     camera: () => text?.place(),
-    failed: (err) => addToast(`Drawing the page failed: ${err instanceof Error ? err.message : String(err)}`, 'error', 0)
+    failed: (err) =>
+        addToast(
+          tNow('toast.canvas.draw-failed', { reason: err instanceof Error ? err.message : String(err) }),
+          'error',
+          0
+        )
   });
   view = v;
   pointerType = '';

@@ -2,6 +2,7 @@
   import { tick } from 'svelte';
   import { commandPaletteOpen } from '$lib/stores/app';
   import type { Command } from '$lib/editor/commands';
+  import { t } from '$lib/i18n';
   import Icon from './Icon.svelte';
 
   let { commands = [] }: { commands?: Command[] } = $props();
@@ -78,16 +79,16 @@
           bind:this={inputEl}
           bind:value={query}
           oninput={() => (selectedIndex = 0)}
-          placeholder="Type a command..."
+          placeholder={$t('palette.placeholder')}
           class="search-input"
           spellcheck="false"
-          aria-label="Command"
+          aria-label={$t('palette.label')}
           {onkeydown} />
       </div>
 
       <div class="results" bind:this={resultsEl}>
         {#if filtered.length === 0}
-          <div class="no-results">No matching commands</div>
+          <div class="no-results">{$t('palette.no-match')}</div>
         {:else}
           {#each filtered as cmd, i (cmd.id)}
             <!-- svelte-ignore a11y_click_events_have_key_events -->

@@ -1,17 +1,19 @@
 import type { PageSize, PaperColor, PaperStyle } from '$lib/stores/preferences';
 
-export const PAPER_COLORS: Record<PaperColor, { paper: string; rule: string; label: string }> = {
-  white: { paper: '#ffffff', rule: 'rgba(60, 90, 140, 0.22)', label: 'White' },
-  cream: { paper: '#f7f1e3', rule: 'rgba(120, 90, 50, 0.22)', label: 'Cream' },
+// labels are dictionary keys, resolved where they are shown, so switching the
+// interface language does not need this table rebuilt
+export const PAPER_COLORS: Record<PaperColor, { paper: string; rule: string; labelKey: string }> = {
+  white: { paper: '#ffffff', rule: 'rgba(60, 90, 140, 0.22)', labelKey: 'paper.color.white' },
+  cream: { paper: '#f7f1e3', rule: 'rgba(120, 90, 50, 0.22)', labelKey: 'paper.color.cream' },
   // the blackboard: chalk colored rules on a dark green
-  dark: { paper: '#1e2622', rule: 'rgba(255, 255, 255, 0.14)', label: 'Dark' }
+  dark: { paper: '#1e2622', rule: 'rgba(255, 255, 255, 0.14)', labelKey: 'paper.color.dark' }
 };
 
 // height over width of one page
-export const PAGE_SIZES: Record<PageSize, { ratio: number; label: string }> = {
-  a4: { ratio: 297 / 210, label: 'A4' },
-  letter: { ratio: 11 / 8.5, label: 'Letter' },
-  wide: { ratio: 9 / 16, label: '16:9' }
+export const PAGE_SIZES: Record<PageSize, { ratio: number; labelKey: string }> = {
+  a4: { ratio: 297 / 210, labelKey: 'paper.size.a4' },
+  letter: { ratio: 11 / 8.5, labelKey: 'paper.size.letter' },
+  wide: { ratio: 9 / 16, labelKey: 'paper.size.wide' }
 };
 
 // dots sit closer than lines and squares, each style starts with its own step

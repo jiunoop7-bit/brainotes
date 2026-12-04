@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n';
   import Icon from '../Icon.svelte';
   import SwatchRow from './SwatchRow.svelte';
   import { actions } from '$lib/editor/actions';
@@ -14,20 +15,20 @@
   }
 </script>
 
-<button class="text-btn" disabled={none} onclick={() => actions.deleteSelection()} title="Delete the selection (Delete)">
+<button class="text-btn" disabled={none} onclick={() => actions.deleteSelection()} title={$t('select.delete-hint')}>
   <Icon name="trash" size={13} />
   Delete
 </button>
-<button class="text-btn" disabled={none} onclick={() => actions.duplicateSelection()} title="Duplicate the selection (Ctrl+D)">
+<button class="text-btn" disabled={none} onclick={() => actions.duplicateSelection()} title={$t('select.duplicate-hint')}>
   <Icon name="copy" size={13} />
   Duplicate
 </button>
 <span class="sep"></span>
-<span class="label">color</span>
+<span class="label">{$t('options.color-label')}</span>
 <SwatchRow value={lastColor} colors={INK_COLORS} disabled={none} label="Selection color" onchange={recolor} />
 {#if none}
   <span class="sep"></span>
-  <span class="hint">draw a loop around ink to select it</span>
+  <span class="hint">{$t('select.loop-hint')}</span>
 {:else}
   <span class="sep"></span>
   <span class="hint">{$selectionCount} selected</span>

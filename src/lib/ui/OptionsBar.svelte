@@ -10,6 +10,8 @@
   import { actions } from '$lib/editor/actions';
   import { toolById } from '$lib/editor/tools';
   import { activeTool, updatePanels } from '$lib/stores/app';
+  import { t } from '$lib/i18n';
+  import type { Key } from '$lib/i18n/en';
 
   const tool = $derived(toolById($activeTool));
 
@@ -19,11 +21,11 @@
   }
 </script>
 
-<div class="options-bar" role="toolbar" aria-label="{tool.label} options">
+<div class="options-bar" role="toolbar" aria-label={$t('options.bar-hint', { name: $t(tool.labelKey as Key) })}>
   <div class="left">
     <span class="tool-name">
       <Icon name={tool.icon} size={13} />
-      {tool.label}
+      {$t(tool.labelKey as Key)}
     </span>
     <span class="sep"></span>
 
@@ -38,23 +40,23 @@
     {:else if $activeTool === 'select'}
       <SelectOptions />
     {:else if $activeTool === 'image'}
-      <button class="text-btn" onclick={() => actions.insertImage()} title="Pick an image to place on the page">
+      <button class="text-btn" onclick={() => actions.insertImage()} title={$t('options.pick-image')}>
         <Icon name="image" size={13} />
-        Insert image
+        {$t('options.insert-image')}
       </button>
       <span class="sep"></span>
-      <span class="hint">or paste one with Ctrl+V, or drop it on the page</span>
+      <span class="hint">{$t('options.image-hint')}</span>
     {:else if $activeTool === 'snip'}
-      <button class="text-btn" onclick={openReference} title="Open a PDF in the reference panel">
+      <button class="text-btn" onclick={openReference} title={$t('options.open-pdf')}>
         <Icon name="pdf" size={13} />
-        Open a PDF
+        {$t('options.open-pdf-button')}
       </button>
       <span class="sep"></span>
-      <span class="hint">drag a box over the reference page, the clip lands in your notes</span>
+      <span class="hint">{$t('options.snip-hint')}</span>
     {:else if $activeTool === 'laser'}
-      <span class="hint">a red line that stays while you draw and fades 1 second after you lift, nothing is kept</span>
+      <span class="hint">{$t('options.laser-hint')}</span>
     {:else}
-      <span class="hint">drag to move around, or hold space with any tool</span>
+      <span class="hint">{$t('options.hand-hint')}</span>
     {/if}
   </div>
 

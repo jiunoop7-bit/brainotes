@@ -3,10 +3,10 @@
 </script>
 
 <svelte:head>
-  <title>Privacy Policy | braiNOTES</title>
+  <title>隐私政策 | LING Note</title>
   <meta name="description" content="braiNOTES privacy policy. Your notes stay in your browser, nothing is uploaded to any server." />
   <link rel="canonical" href="https://notes.swimmingbrain.dev/privacy" />
-  <meta property="og:title" content="Privacy Policy | braiNOTES" />
+  <meta property="og:title" content="隐私政策 | LING Note" />
   <meta property="og:url" content="https://notes.swimmingbrain.dev/privacy" />
 </svelte:head>
 
@@ -15,7 +15,7 @@
     <div class="nav-inner">
       <a href="/" class="logo" data-sveltekit-reload>
         <span class="logo-mark"><Logo size={24} /></span>
-        <span class="logo-name">braiNOTES</span>
+        <span class="logo-name">LING Note</span>
       </a>
     </div>
   </nav>
@@ -134,7 +134,7 @@
   </div>
 
   <footer class="footer">
-    <a href="/" data-sveltekit-reload>&larr; Back to braiNOTES</a>
+    <a href="/" data-sveltekit-reload>&larr; 返回 LING Note</a>
   </footer>
 </div>
 

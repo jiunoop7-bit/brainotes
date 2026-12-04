@@ -6,43 +6,44 @@
   import { openNotebookFile } from '$lib/editor/notebook-file';
   import { countPages, timeAgo } from '$lib/format';
   import { contextMenu, library, type NotebookSummary } from '$lib/stores/app';
+  import { t, tNow } from '$lib/i18n';
 
   const recents = $derived([...$library].sort((a, b) => b.modifiedAt - a.modifiedAt));
 
   function openMenu(e: MouseEvent, notebook: NotebookSummary) {
     e.preventDefault();
-    contextMenu.set({ x: e.clientX, y: e.clientY, items: notebookMenu(notebook) });
+    contextMenu.set({ x: e.clientX, y: e.clientY, items: notebookMenu(notebook, tNow) });
   }
 </script>
 
 <div class="welcome-state">
   <div class="welcome-content">
     <div class="welcome-icon"><Logo size={44} /></div>
-    <h1 class="welcome-title">braiNOTES</h1>
-    <p class="welcome-desc">Write by hand, keep the pdf next to your notes. Everything stays in this browser.</p>
+    <h1 class="welcome-title">{$t('brand.name')}</h1>
+    <p class="welcome-desc">{$t('welcome.description')}</p>
 
     <div class="welcome-actions">
       <button class="welcome-btn primary" onclick={() => actions.newNotebook('paper')}>
         <Icon name="plus" size={14} />
-        New notebook
+        {$t('welcome.new-notebook')}
       </button>
       <button class="welcome-btn secondary" onclick={() => actions.newNotebook('board')}>
         <Icon name="board" size={14} />
-        New whiteboard
+        {$t('welcome.new-whiteboard')}
       </button>
       <button class="welcome-btn secondary" onclick={() => actions.importFiles()}>
         <Icon name="pdf" size={14} />
-        Open PDF
+        {$t('welcome.open-pdf')}
       </button>
-      <button class="welcome-btn secondary" onclick={openNotebookFile} title="Open a notebook saved as a .brainotes file">
+      <button class="welcome-btn secondary" onclick={openNotebookFile} title={$t('welcome.open-file-hint')}>
         <Icon name="import" size={14} />
-        Open .brainotes
+        {$t('welcome.open-file')}
       </button>
     </div>
 
     {#if recents.length > 0}
       <div class="recents">
-        <h2 class="recents-heading">Recent</h2>
+        <h2 class="recents-heading">{$t('welcome.recent')}</h2>
         <div class="recents-list">
           {#each recents as recent (recent.id)}
             <button
@@ -51,20 +52,20 @@
               oncontextmenu={(e) => openMenu(e, recent)}>
               <Icon name={recent.kind === 'board' ? 'board' : 'notebook'} size={14} />
               <span class="recent-name">{recent.name}</span>
-              <span class="recent-when">{countPages(recent.pageCount, recent.kind)} &middot; {timeAgo(recent.modifiedAt)}</span>
+              <span class="recent-when">{countPages(recent.pageCount, recent.kind, tNow)} &middot; {timeAgo(recent.modifiedAt, tNow)}</span>
             </button>
           {/each}
         </div>
       </div>
     {/if}
 
-    <p class="welcome-hint">or drop a pdf, an image or a .brainotes file anywhere</p>
+    <p class="welcome-hint">{$t('welcome.drop-hint')}</p>
 
     <!-- a new tab, so the app stays as it is -->
-    <nav class="welcome-links" aria-label="Legal">
-      <a href="/privacy" target="_blank" rel="noopener">Privacy</a>
-      <a href="/terms" target="_blank" rel="noopener">Terms</a>
-      <a href="/imprint" target="_blank" rel="noopener">Imprint</a>
+    <nav class="welcome-links" aria-label={$t('welcome.legal')}>
+      <a href="/privacy" target="_blank" rel="noopener">{$t('welcome.privacy')}</a>
+      <a href="/terms" target="_blank" rel="noopener">{$t('welcome.terms')}</a>
+      <a href="/imprint" target="_blank" rel="noopener">{$t('welcome.imprint')}</a>
     </nav>
   </div>
 </div>

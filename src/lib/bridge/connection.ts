@@ -9,6 +9,7 @@ import { version } from '$lib/version';
 import { describe, runCommand } from './commands';
 import { PROTOCOL_VERSION, type CallMessage, type ServerMessage, type TabMessage } from './protocol';
 import { bridge } from './state';
+import { tNow } from '$lib/i18n';
 
 let socket: WebSocket | null = null;
 let wanted = false;
@@ -85,7 +86,7 @@ function startHint(): void {
     hint = null;
     if (get(bridge).state !== 'connecting') return;
     hinted = true;
-    addToast('If the browser asks whether this site may connect to apps on this device, allow it, the bridge needs that', 'info', 10000);
+    addToast(tNow('toast.bridge.permission'), 'info', 10000);
   }, HINT_AFTER);
 }
 
@@ -106,7 +107,7 @@ function onMessage(event: MessageEvent): void {
       attempts = 0;
       stopHint();
       bridge.update((b) => ({ ...b, state: 'connected', port }));
-      if (!announced) addToast('Bridge connected', 'success');
+      if (!announced) addToast(tNow('toast.bridge.connected'), 'success');
       announced = true;
       sendDocument();
       break;
@@ -115,7 +116,7 @@ function onMessage(event: MessageEvent): void {
       break;
     case 'replaced':
       replaced = true;
-      addToast('Another tab took over the bridge', 'info', 5000);
+      addToast(tNow('toast.bridge.taken-over'), 'info', 5000);
       break;
   }
 }
@@ -184,7 +185,7 @@ function disconnect(): void {
   announced = false;
   stopHint();
   bridge.update((b) => ({ ...b, state: 'off', lastAction: null }));
-  if (open) addToast('Bridge disconnected', 'info');
+  if (open) addToast(tNow('toast.bridge.disconnected'), 'info');
 }
 
 // wires the bridge to the preference: on means keep a connection up, off

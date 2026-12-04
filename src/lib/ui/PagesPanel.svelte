@@ -6,6 +6,7 @@
   import { PAPER_COLORS } from '$lib/editor/paper';
   import { Thumbs } from '$lib/editor/thumbs';
   import { contextMenu, notebookKind, pageIndex, pageList } from '$lib/stores/app';
+  import { t } from '$lib/i18n';
   import type { PaperColor } from '$lib/stores/preferences';
 
   const thumbs = new Thumbs();
@@ -62,8 +63,8 @@
   const shown = $derived($pageList.slice(from, to));
 
   const board = $derived($notebookKind === 'board');
-  const word = $derived(board ? 'board' : 'page');
-  const Word = $derived(board ? 'Board' : 'Page');
+  const word = $derived(board ? $t('word.board') : $t('word.page'));
+  const Word = $derived(board ? $t('word.board-cap') : $t('word.page-cap'));
 
   function thumb(canvas: HTMLCanvasElement, id: string) {
     thumbs.add(canvas, id, canvas.closest('.pages'));
@@ -85,33 +86,39 @@
     e.preventDefault();
     const paper = openDoc()?.notebook.pages[index]?.paper;
     const last = $pageList.length - 1;
+    const vars = { kind: word };
     contextMenu.set({
       x: e.clientX,
       y: e.clientY,
       items: [
-        { label: `Duplicate ${word}`, action: () => actions.duplicatePage(index) },
-        { label: 'Move up', disabled: index === 0, action: () => actions.movePage(index, index - 1) },
-        { label: 'Move down', disabled: index === last, action: () => actions.movePage(index, index + 1) },
-        { separator: true, label: '' },
+        { labelKey: 'menu.duplicate-page', labelVars: vars, action: () => actions.duplicatePage(index) },
+        { labelKey: 'menu.move-up', disabled: index === 0, action: () => actions.movePage(index, index - 1) },
+        { labelKey: 'menu.move-down', disabled: index === last, action: () => actions.movePage(index, index + 1) },
+        { separator: true },
         {
-          label: 'Paper',
+          labelKey: 'paper.paper',
           children: [
             ...PAPER_STYLES.map((s) => ({
-              label: s.label,
+              labelKey: s.labelKey,
               checked: paper?.style === s.id,
               action: () => actions.setPagePaper(index, { style: s.id })
             })),
-            { separator: true, label: '' },
+            { separator: true },
             ...(Object.keys(PAPER_COLORS) as PaperColor[]).map((color) => ({
-              label: PAPER_COLORS[color].label,
+              labelKey: PAPER_COLORS[color].labelKey,
               checked: paper?.color === color,
               action: () => actions.setPagePaper(index, { color })
             }))
           ]
         },
-        { label: `Use this paper on all ${word}s`, disabled: last === 0, action: () => actions.paperOnAllPages(index) },
-        { separator: true, label: '' },
-        { label: `Delete ${word}`, danger: true, action: () => actions.deletePage(index) }
+        {
+          labelKey: 'menu.use-paper-on-all',
+          labelVars: vars,
+          disabled: last === 0,
+          action: () => actions.paperOnAllPages(index)
+        },
+        { separator: true },
+        { labelKey: 'menu.delete-page', labelVars: vars, danger: true, action: () => actions.deletePage(index) }
       ]
     });
   }
@@ -120,8 +127,7 @@
     dragFrom = index;
     if (!e.dataTransfer) return;
     e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('text/plain', `${Word} ${index + 1}`);
-  }
+    e.dataTransfer.setData('text/plain', `${Word} ${index + 1}`);  }
 
   // over a gap or the add button the last gap stays marked
   function ondragover(e: DragEvent) {
@@ -181,15 +187,15 @@
         oncontextmenu={(e) => openMenu(e, index)}
         ondragstart={(e) => ondragstart(e, index)}
         {ondragend}
-        title="{Word} {index + 1}"
-        aria-label="{Word} {index + 1}">
+        title={$t('pages.page-hint', { number: index + 1, word })}
+        aria-label={$t('pages.page-aria', { number: index + 1, word })}>
         <canvas use:thumb={page.id} style="height: {sheetHeight(page)}px"></canvas>
       </button>
       <span class="number">{index + 1}</span>
     </div>
   {/each}
   <div class="spacer" style="height: {tops[$pageList.length] - tops[to]}px"></div>
-  <button class="add" onclick={() => actions.newPage()} title="New {word} (Ctrl+Enter)" aria-label="New {word}">
+  <button class="add" onclick={() => actions.newPage()} title={$t('pages.new-hint', { word })} aria-label={$t('pages.new-aria', { word })}>
     <Icon name="plus" size={14} />
   </button>
 </div>

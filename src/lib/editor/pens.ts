@@ -1,15 +1,18 @@
 import { addToast } from '$lib/stores/app';
 import { preferences, type PenPreset, type PenType } from '$lib/stores/preferences';
+import { tNow } from '$lib/i18n';
+import type { Key } from '$lib/i18n/en';
 import { sameColor } from './colors';
 
 type Pen = Omit<PenPreset, 'id'>;
 
-export const PEN_TYPE_OPTIONS: { value: PenType; label: string }[] = [
-  { value: 'ballpoint', label: 'Ballpoint' },
-  { value: 'fountain', label: 'Fountain' },
-  { value: 'marker', label: 'Marker' },
-  { value: 'pencil', label: 'Pencil' },
-  { value: 'highlighter', label: 'Highlighter' }
+// labels are dictionary keys, resolved where the list is drawn
+export const PEN_TYPE_OPTIONS: { value: PenType; labelKey: Key }[] = [
+  { value: 'ballpoint', labelKey: 'pen.ballpoint' },
+  { value: 'fountain', labelKey: 'pen.fountain' },
+  { value: 'marker', labelKey: 'pen.marker' },
+  { value: 'pencil', labelKey: 'pen.pencil' },
+  { value: 'highlighter', labelKey: 'pen.highlighter' }
 ];
 
 export function samePen(a: Pen, b: Pen): boolean {
@@ -27,7 +30,10 @@ export function addFavourite(pen: Pen) {
     added = true;
     return { ...p, pens: [...p.pens, { id: newPenId(), ...pen }] };
   });
-  addToast(added ? 'Added to your favourite pens' : 'That pen is already a favourite', added ? 'success' : 'info');
+  addToast(
+    added ? tNow('toast.pen.favourite-added') : tNow('toast.pen.favourite-exists'),
+    added ? 'success' : 'info'
+  );
 }
 
 // the default pen has to be a favourite, so it becomes one on the way
@@ -38,5 +44,5 @@ export function makeDefaultPen(pen: Pen) {
     const fresh = { id: newPenId(), ...pen };
     return { ...p, pens: [...p.pens, fresh], defaultPen: fresh.id };
   });
-  addToast('This pen is ready every time the app opens', 'success');
+  addToast(tNow('pens.ready'), 'success');
 }

@@ -1,6 +1,8 @@
 <script lang="ts">
   import { tick, untrack, type Snippet } from 'svelte';
   import type { MenuItem } from '$lib/stores/app';
+  import { t } from '$lib/i18n';
+  import type { Key } from '$lib/i18n/en';
   import Icon from './Icon.svelte';
   import Self from './Menu.svelte';
 
@@ -225,7 +227,7 @@
           <span class="check">
             {#if item.checked}<Icon name="check" size={12} />{/if}
           </span>
-          <span class="label">{item.label}</span>
+          <span class="label">{item.labelKey ? $t(item.labelKey as Key, item.labelVars) : (item.label ?? '')}</span>
           {#if item.children?.length}
             <span class="arrow"><Icon name="chevronRight" size={12} /></span>
           {:else if item.shortcut}

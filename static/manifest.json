@@ -1,8 +1,8 @@
 {
-  "name": "braiNOTES",
-  "short_name": "braiNOTES",
+  "name": "LING Note",
+  "short_name": "LING Note",
   "author": "Braian Plaku",
-  "description": "Handwritten notes and a whiteboard in your browser. Write with a pen, keep the pdf next to your notes.",
+  "description": "浏览器里的手写笔记与白板。用笔书写，PDF 就在笔记旁边。",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#111113",

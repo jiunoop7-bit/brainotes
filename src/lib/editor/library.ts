@@ -3,6 +3,7 @@ import { plugActions } from './actions';
 import { commitText, showNotebook, type Session } from './canvas';
 import { Doc, newNotebook } from '$lib/engine/doc';
 import type { Item, Notebook, NotebookKind } from '$lib/engine/types';
+import { tNow } from '$lib/i18n';
 import {
   deleteNotebook,
   getNotebook,
@@ -94,13 +95,15 @@ export function uniqueName(base: string): string {
 // ready means the pages are in memory already. the caller holds the lock
 function start(notebook: Notebook, ready: boolean) {
   const doc = new Doc(notebook, ready ? {} : null);
-  const loader = new PageLoader(doc, (index) => addToast(`Page ${index + 1} could not be read from the browser storage`, 'error', 8000));
+  const loader = new PageLoader(doc, (index) =>
+    addToast(tNow('toast.storage.page-read-failed', { page: index + 1 }), 'error', 8000)
+  );
   const saver = new Saver(doc, {
     state: (state) => {
       saveState.set(state);
       if (state === 'saved') dropRescue(notebook.id);
       // the dot alone is easy to miss, it keeps trying in the meantime
-      if (state === 'failed') addToast('Could not save, the browser storage may be full. Trying again...', 'error', 8000);
+      if (state === 'failed') addToast(tNow('toast.storage.full-retrying'), 'error', 8000);
     },
     saved: updateRow
   });
@@ -126,9 +129,9 @@ async function stop() {
   if (current.saver.pending) {
     const name = current.doc.notebook.name;
     if (keepRescue(current.saver.unsaved())) {
-      addToast(`The last changes to "${name}" are kept until the browser storage works again`, 'warning', 8000);
+      addToast(tNow('toast.storage.kept-until-fixed', { name }), 'warning', 8000);
     } else {
-      addToast(`The last changes to "${name}" could not be stored`, 'error', 8000);
+      addToast(tNow('toast.storage.could-not-store', { name }), 'error', 8000);
     }
   }
   unlockNotebook(current.doc.notebook.id);
@@ -144,7 +147,7 @@ function hide() {
 // the name in quotes for a toast, another tab may have made the notebook
 async function nameOf(id: string): Promise<string> {
   const name = get(library).find((n) => n.id === id)?.name ?? (await getNotebook(id).catch(() => undefined))?.name;
-  return name ? `"${name}"` : 'That notebook';
+  return name ? `"${name}"` : tNow('word.that-notebook');
 }
 
 // quiet leaves out the toast for a notebook that is gone. gives back why it
@@ -152,21 +155,21 @@ async function nameOf(id: string): Promise<string> {
 async function openStored(id: string, quiet = false): Promise<string> {
   if (session?.doc.notebook.id === id) return '';
   if (!(await lockNotebook(id))) {
-    const problem = `${await nameOf(id)} is open in another tab`;
+    const problem = tNow('toast.storage.open-elsewhere', { name: await nameOf(id) });
     addToast(problem, 'warning', 5000);
     return problem;
   }
   // the stored copy is older than what the last tab kept, it waits for that
   if (!(await recover(id))) {
     unlockNotebook(id);
-    const problem = `${await nameOf(id)} has changes the browser storage did not take yet, try again in a moment`;
+    const problem = tNow('toast.storage.pending-changes', { name: await nameOf(id) });
     addToast(problem, 'error', 8000);
     return problem;
   }
   const notebook = await getNotebook(id);
   if (!notebook) {
     unlockNotebook(id);
-    const problem = 'That notebook is not there any more';
+    const problem = tNow('toast.storage.not-there');
     if (!quiet) addToast(problem, 'warning');
     await refresh();
     return problem;
@@ -183,7 +186,7 @@ export async function openNotebookById(id: string): Promise<void> {
     problem = await openStored(id);
   });
   if (problem) throw new Error(problem);
-  if (session?.doc.notebook.id !== id) throw new Error('The notebook could not be read from the browser storage');
+  if (session?.doc.notebook.id !== id) throw new Error(tNow('toast.notebook.unreadable', { name: id }));
 }
 
 // a page without items is not written, so a 500 page pdf goes in as one record and its file
@@ -255,7 +258,7 @@ export function startLibrary(first: string | null = null): () => void {
       if (first) {
         await openStored(first);
       } else if (all.length === 0 && last === null) {
-        const notebook = await create('paper', 'My notes');
+        const notebook = await create('paper', tNow('word.my-notes'));
         await lockNotebook(notebook.id);
         start(notebook, true);
         activeTool.set('pen');
@@ -267,8 +270,8 @@ export function startLibrary(first: string | null = null): () => void {
     } catch (err) {
       // no storage at all (a locked down browser): notes work but do not stay
       console.error(err);
-      addToast('This browser does not let brainotes keep your notes', 'warning', 6000);
-      start(newNotebook('paper', 'My notes', get(preferences).paper), true);
+      addToast(tNow('toast.storage.unavailable'), 'warning', 6000);
+      start(newNotebook('paper', tNow('word.my-notes'), get(preferences).paper), true);
     } finally {
       starting.set(false);
     }
@@ -283,7 +286,7 @@ export function startLibrary(first: string | null = null): () => void {
 plugActions({
   newNotebook: (kind) => {
     // a storage error has had its toast already
-    void createNotebook(kind, kind === 'board' ? 'Whiteboard' : 'Notebook').catch(() => {});
+    void createNotebook(kind, kind === 'board' ? tNow('word.whiteboard') : tNow('word.notebook')).catch(() => {});
   },
   openNotebook: (id) => {
     void run(async () => {
@@ -306,7 +309,7 @@ plugActions({
     void run(async () => {
       // a tab with it open would write the old name back, so the lock is held meanwhile
       if (!(await lockNotebook(id))) {
-        addToast(`${await nameOf(id)} is open in another tab, rename it there`, 'warning', 5000);
+        addToast(tNow('toast.notebook.open-elsewhere-rename', { name: await nameOf(id) }), 'warning', 5000);
         return;
       }
       try {
@@ -331,7 +334,7 @@ plugActions({
         await current.saver.settled();
         hide();
       } else if (!(await lockNotebook(id))) {
-        addToast(`${await nameOf(id)} is open in another tab, close it there first`, 'warning', 5000);
+        addToast(tNow('toast.notebook.open-elsewhere-close', { name: await nameOf(id) }), 'warning', 5000);
         return;
       }
       try {

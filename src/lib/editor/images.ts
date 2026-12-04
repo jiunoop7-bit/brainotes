@@ -9,6 +9,7 @@ import type { ImageItem, ImageSource } from '$lib/engine/types';
 import { warmPdf } from '$lib/pdf/pdf';
 import { putAsset } from '$lib/storage/db';
 import { activeTool, addToast, dismissToast, notebookId, updateToast } from '$lib/stores/app';
+import { tNow } from '$lib/i18n';
 
 // a photo is made smaller once on import, longer sides only cost memory
 export const MAX_SIDE = 2400;
@@ -121,14 +122,14 @@ export async function insertImages(blobs: Blob[], at: Point | null, centre = fal
         asset = await storeImage(blob, blob instanceof File ? blob.name : 'image', owner);
       } catch (err) {
         console.error(err);
-        addToast('That picture could not be stored in the browser', 'error', 5000);
+        addToast(tNow('toast.image.store-failed'), 'error', 5000);
         break;
       }
       done++;
       // another notebook came up in the meantime, the pictures belong to the first
       if (editor()?.doc !== doc) break;
       if (!asset) {
-        addToast('That picture could not be read', 'warning');
+        addToast(tNow('toast.image.read-failed'), 'warning');
         continue;
       }
       // more than one picture fan out a little
@@ -197,7 +198,7 @@ function importAll(files: File[], at: Point | null) {
   if (pdfs.length > 0) choosePdf(pdfs);
   if (notebooks.length > 0) void importNotebookFiles(notebooks);
   if (images.length + pdfs.length + notebooks.length < files.length) {
-    addToast('Only pdfs, pictures and .brainotes files can be imported', 'info');
+    addToast(tNow('toast.import.unsupported'), 'info');
   }
 }
 

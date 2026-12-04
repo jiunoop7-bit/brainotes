@@ -1,13 +1,24 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import Icon from './Icon.svelte';
+  import { t } from '$lib/i18n';
+  import type { Key } from '$lib/i18n/en';
 
   export interface PanelTab {
     id: string;
-    label: string;
+    // a dictionary key; the tab is drawn from it so a language switch reaches it.
+    // absent when the label is data rather than interface copy, e.g. a pdf name,
+    // which must never be translated
+    labelKey?: string;
+    label?: string;
     badge?: number | string;
     // the whole name when the label is cut short
     title?: string;
+  }
+
+  /** The text of one tab: interface copy through the dictionary, data as it is. */
+  function tabText(tab: PanelTab): string {
+    return tab.labelKey ? $t(tab.labelKey as Key) : (tab.label ?? '');
   }
 
   let {
@@ -41,16 +52,20 @@
           class:active={tab.id === active}
           role="tab"
           aria-selected={tab.id === active}
-          title={tab.title}
+          title={tab.title ?? tabText(tab)}
           onclick={() => onchange(tab.id)}
           onauxclick={(e) => onauxclick(e, tab.id)}>
-          <span class="label">{tab.label}</span>
+          <span class="label">{tabText(tab)}</span>
           {#if tab.badge !== undefined && tab.badge !== 0}
             <span class="badge">{tab.badge}</span>
           {/if}
         </button>
         {#if onclose}
-          <button class="tab-close" onclick={() => onclose(tab.id)} title="Close" aria-label="Close {tab.label}">
+          <button
+            class="tab-close"
+            onclick={() => onclose(tab.id)}
+            title={$t('tabs.close')}
+            aria-label={$t('tabs.close-hint', { name: tabText(tab) })}>
             <Icon name="close" size={10} />
           </button>
         {/if}

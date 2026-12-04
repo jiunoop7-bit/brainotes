@@ -45,7 +45,13 @@ export type Dialog =
 export const dialog = writable<Dialog | null>(null);
 
 export interface MenuItem {
-  label: string;
+  // content comes from the dictionary and is resolved where the menu is drawn,
+  // so a menu already on screen follows the interface language too
+  labelKey?: string;
+  labelVars?: Record<string, string | number>;
+  // literal text, only for items whose label is data rather than interface
+  // copy; Menu prefers labelKey when both are set
+  label?: string;
   shortcut?: string;
   disabled?: boolean;
   danger?: boolean;
@@ -59,10 +65,10 @@ export const contextMenu = writable<{ x: number; y: number; items: MenuItem[] } 
 
 export type Workspace = 'notes' | 'study' | 'board';
 
-export const WORKSPACES: { id: Workspace; label: string; shortcut: string }[] = [
-  { id: 'notes', label: 'Notes', shortcut: 'Ctrl+1' },
-  { id: 'study', label: 'Study', shortcut: 'Ctrl+2' },
-  { id: 'board', label: 'Board', shortcut: 'Ctrl+3' }
+export const WORKSPACES: { id: Workspace; labelKey: string; shortcut: string }[] = [
+  { id: 'notes', labelKey: 'workspace.notes', shortcut: 'Ctrl+1' },
+  { id: 'study', labelKey: 'workspace.study', shortcut: 'Ctrl+2' },
+  { id: 'board', labelKey: 'workspace.board', shortcut: 'Ctrl+3' }
 ];
 
 export const workspace = writable<Workspace>(get(preferences).workspace);

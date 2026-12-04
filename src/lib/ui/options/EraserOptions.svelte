@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n';
   import Slider from '../Slider.svelte';
   import ToggleField from '../ToggleField.svelte';
   import { setToolOption, toolOptions, type EraserMode } from '$lib/stores/app';
@@ -9,7 +10,7 @@
   ];
 </script>
 
-<div class="segments" role="radiogroup" aria-label="Eraser mode">
+<div class="segments" role="radiogroup" aria-label={$t('eraser.mode')}>
   {#each modes as mode (mode.id)}
     <button
       class="segment"
@@ -23,7 +24,7 @@
   {/each}
 </div>
 <span class="sep"></span>
-<span class="label">size</span>
+<span class="label">{$t('options.size-label')}</span>
 <div class="size">
   <Slider
     value={$toolOptions.eraserSize}
@@ -35,7 +36,7 @@
     onchange={(v) => setToolOption('eraserSize', v)} />
 </div>
 <span class="sep"></span>
-<span class="label">highlighter only</span>
+<span class="label">{$t('eraser.highlighter-only')}</span>
 <ToggleField
   value={$toolOptions.eraseHighlighterOnly}
   label="Erase only highlighter"

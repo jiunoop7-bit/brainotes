@@ -1,11 +1,12 @@
 <script lang="ts">
+  import { t } from '$lib/i18n';
   import Slider from '../Slider.svelte';
   import SwatchRow from './SwatchRow.svelte';
   import { INK_COLORS } from '$lib/editor/colors';
   import { setToolOption, toolOptions } from '$lib/stores/app';
 </script>
 
-<span class="label">size</span>
+<span class="label">{$t('options.size-label')}</span>
 <div class="size">
   <Slider
     value={$toolOptions.textSize}

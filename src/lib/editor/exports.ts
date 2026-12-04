@@ -6,6 +6,7 @@ import type { ExportHooks } from '$lib/export/pdf';
 import { fileName, saveFile, type FileKind } from '$lib/export/save';
 import { getAsset, listAssets } from '$lib/storage/db';
 import { addToast, dismissToast, updateToast } from '$lib/stores/app';
+import { tNow } from '$lib/i18n';
 
 // one export at a time, a second click would only fight the first for the dialog
 let busy = false;
@@ -30,25 +31,25 @@ async function assetBlob(id: string): Promise<Blob | undefined> {
 // the work runs behind the save dialog, closing the dialog stops it
 function run(kind: FileKind, name: string, label: string, work: (stopped: () => boolean, toast: string) => Promise<Blob>) {
   if (busy) {
-    addToast('An export is already running', 'info');
+    addToast(tNow('toast.export.running'), 'info');
     return;
   }
   busy = true;
   let stopped = false;
-  const toast = addToast(`Exporting ${label}...`, 'info', 0);
+  const toast = addToast(tNow('toast.export.start', { label }), 'info', 0);
   const blob = work(() => stopped, toast);
   // work that stops on its own (notebook closed) leaves the saved file empty
   let broke = false;
   blob.catch(() => (broke = true));
   void saveFile(blob, fileName(name, kind), kind)
     .then((saved) => {
-      if (broke) addToast(`The ${label} export stopped before it was done`, 'warning', 5000);
+      if (broke) addToast(tNow('toast.export.stopped', { label }), 'warning', 5000);
       else if (!saved) stopped = true;
-      else addToast(`Exported ${label}`, 'success');
+      else addToast(tNow('toast.export.done', { label }), 'success');
     })
     .catch((err) => {
       console.error(err);
-      addToast(`The ${label} could not be exported`, 'error', 5000);
+      addToast(tNow('toast.export.failed', { label }), 'error', 5000);
     })
     .finally(() => {
       dismissToast(toast);
@@ -124,7 +125,7 @@ function exportFile() {
   if (!doc) return;
   const notebook = JSON.parse(JSON.stringify(doc.notebook)) as Notebook;
   const total = notebook.pages.length;
-  run('brainotes', notebook.name, '.brainotes file', async (stopped, toast) => {
+  run('brainotes', notebook.name, tNow('export.file'), async (stopped, toast) => {
     const { writeNotebookFile } = await import('$lib/storage/file');
     const pages: Record<string, Item[]> = {};
     for (let i = 0; i < total; i++) {

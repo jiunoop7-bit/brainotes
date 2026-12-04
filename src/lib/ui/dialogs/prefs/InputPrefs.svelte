@@ -3,6 +3,7 @@
   import Slider from '../../Slider.svelte';
   import ToggleField from '../../ToggleField.svelte';
   import { preferences, setPreference } from '$lib/stores/preferences';
+  import { t } from '$lib/i18n';
 
   // stored from 0 to 1, shown in percent
   function percent(value: number): number {
@@ -10,14 +11,17 @@
   }
 </script>
 
-<h3 class="section">Touch</h3>
-<Field label="Finger draws">
-  <ToggleField value={$preferences.fingerDraws} label="Finger draws" onchange={(v) => setPreference('fingerDraws', v)} />
+<h3 class="section">{$t('input.touch')}</h3>
+<Field label={$t('input.finger-draws')}>
+  <ToggleField
+    value={$preferences.fingerDraws}
+    label={$t('input.finger-draws')}
+    onchange={(v) => setPreference('fingerDraws', v)} />
 </Field>
-<p class="help">Off: only the pen writes, a finger moves and zooms the page. On: a finger writes too, two fingers still move.</p>
+<p class="help">{$t('input.finger-hint')}</p>
 
-<h3 class="section">Pen</h3>
-<Field label="Pressure">
+<h3 class="section">{$t('input.pen')}</h3>
+<Field label={$t('input.pressure')}>
   <Slider
     value={percent($preferences.pressure)}
     min={0}
@@ -25,11 +29,11 @@
     step={5}
     precision={0}
     unit="%"
-    label="Pressure sensitivity"
+    label={$t('input.pressure-label')}
     onchange={(v) => setPreference('pressure', v / 100)} />
 </Field>
-<p class="help">How much pressing harder makes the line thicker. Zero draws every line at the same width.</p>
-<Field label="Smoothing">
+<p class="help">{$t('input.pressure-hint')}</p>
+<Field label={$t('input.smoothing')}>
   <Slider
     value={percent($preferences.smoothing)}
     min={0}
@@ -37,22 +41,31 @@
     step={5}
     precision={0}
     unit="%"
-    label="Smoothing"
+    label={$t('input.smoothing-label')}
     onchange={(v) => setPreference('smoothing', v / 100)} />
 </Field>
-<p class="help">Evens out a shaky hand while you write and once more when you lift the pen. The line always reaches the pen, a lot of it rounds small corners. Zero draws exactly what the pen sends.</p>
-<Field label="Hold to snap">
-  <ToggleField value={$preferences.holdToSnap} label="Hold to snap shapes" onchange={(v) => setPreference('holdToSnap', v)} />
+<p class="help">{$t('input.smoothing-hint')}</p>
+<Field label={$t('input.hold-to-snap')}>
+  <ToggleField
+    value={$preferences.holdToSnap}
+    label={$t('input.hold-to-snap-label')}
+    onchange={(v) => setPreference('holdToSnap', v)} />
 </Field>
-<p class="help">Hold the pen still at the end of a stroke and it turns into a clean line, arrow, rectangle or ellipse.</p>
-<Field label="System ink trail">
-  <ToggleField value={$preferences.inkTrail} label="System ink trail" onchange={(v) => setPreference('inkTrail', v)} />
+<p class="help">{$t('input.snap-hint')}</p>
+<Field label={$t('input.ink-trail')}>
+  <ToggleField
+    value={$preferences.inkTrail}
+    label={$t('input.ink-trail-label')}
+    onchange={(v) => setPreference('inkTrail', v)} />
 </Field>
-<p class="help">Lets the system draw the newest bit of a pen line ahead of the page, so the ink sits right under the pen. Only some browsers on Windows have it. Turn it off if the tip looks wrong.</p>
-<Field label="Pen diagnostics">
-  <ToggleField value={$preferences.penDiagnostics} label="Pen diagnostics" onchange={(v) => setPreference('penDiagnostics', v)} />
+<p class="help">{$t('input.ink-trail-hint')}</p>
+<Field label={$t('input.diagnostics')}>
+  <ToggleField
+    value={$preferences.penDiagnostics}
+    label={$t('input.diagnostics-label')}
+    onchange={(v) => setPreference('penDiagnostics', v)} />
 </Field>
-<p class="help">Shows a small box in the corner of the page with what the pen and the browser report while you write: events and samples per second, pressure, and whether the fast drawing paths are on. Handy when the pen feels slow.</p>
+<p class="help">{$t('input.diagnostics-hint')}</p>
 
 <style>
   .section {

@@ -4,6 +4,8 @@
   import ToggleField from '../../ToggleField.svelte';
   import { tools, type ToolId } from '$lib/editor/tools';
   import { preferences } from '$lib/stores/preferences';
+  import { t } from '$lib/i18n';
+  import type { Key } from '$lib/i18n/en';
 
   const shownCount = $derived(tools.filter((tool) => $preferences.tools[tool.id]).length);
 
@@ -12,23 +14,23 @@
   }
 </script>
 
-<h3 class="section">Tool rail</h3>
+<h3 class="section">{$t('tools.rail')}</h3>
 {#each tools as tool (tool.id)}
-  <Field label={tool.label}>
+  <Field label={$t(tool.labelKey as Key)}>
     {#snippet before()}
       <Icon name={tool.icon} size={14} />
     {/snippet}
     <div class="control">
       <ToggleField
         value={$preferences.tools[tool.id]}
-        label="Show {tool.label}"
+        label={$t('tools.show', { name: $t(tool.labelKey as Key) })}
         disabled={$preferences.tools[tool.id] && shownCount === 1}
         onchange={(v) => setTool(tool.id, v)} />
       <kbd>{tool.shortcut}</kbd>
     </div>
   </Field>
 {/each}
-<p class="help">A hidden tool leaves the rail and its key does nothing. Holding space still gives the hand.</p>
+<p class="help">{$t('tools.rail-hint')}</p>
 
 <style>
   .section {

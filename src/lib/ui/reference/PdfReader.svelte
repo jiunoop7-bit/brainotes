@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n';
   import { tick, untrack } from 'svelte';
   import Icon from '../Icon.svelte';
   import { snip, writeOnReferencePage } from '$lib/editor/references';
@@ -361,19 +362,19 @@
         onblur={(e) => (e.currentTarget.value = String(current))}
         onfocus={(e) => e.currentTarget.select()}
         inputmode="numeric"
-        aria-label="Page"
-        title="Type a page and press Enter" />
+        aria-label={$t('ref.page-label')}
+        title={$t('ref.type-page')} />
       <span class="count">/ {pdf.pages.length}</span>
     {/if}
     <span class="grow"></span>
     {#if snipping}
-      <span class="hint">drag over a page to snip</span>
+      <span class="hint">{$t('ref.snip-hint')}</span>
     {/if}
-    <button class="bar-btn" onclick={() => zoomTo(zoom / ZOOM_STEP)} title="Zoom out (Ctrl+wheel)" aria-label="Zoom out">
+    <button class="bar-btn" onclick={() => zoomTo(zoom / ZOOM_STEP)} title={$t('zoom.wheel-out-hint')} aria-label={$t('zoom.out')}>
       <Icon name="zoomOut" size={13} />
     </button>
-    <button class="bar-btn zoom" onclick={() => zoomTo(1)} title="Fit the width">{Math.round(zoom * 100)}%</button>
-    <button class="bar-btn" onclick={() => zoomTo(zoom * ZOOM_STEP)} title="Zoom in (Ctrl+wheel)" aria-label="Zoom in">
+    <button class="bar-btn zoom" onclick={() => zoomTo(1)} title={$t('ref.fit-width')}>{Math.round(zoom * 100)}%</button>
+    <button class="bar-btn" onclick={() => zoomTo(zoom * ZOOM_STEP)} title={$t('zoom.wheel-in-hint')} aria-label={$t('zoom.in')}>
       <Icon name="zoomIn" size={13} />
     </button>
   </div>
@@ -387,7 +388,7 @@
     {onscroll}
     use:wheel>
     {#if failed}
-      <p class="note">This pdf could not be read.</p>
+      <p class="note">{$t('ref.pdf-unreadable')}</p>
     {:else if layout && pdf}
       <div class="content" style="width: {layout.width}px; height: {layout.height}px">
         {#each shown as n (n)}

@@ -7,6 +7,8 @@
   import { warmPdf } from '$lib/pdf/pdf';
   import { notebookOpen } from '$lib/stores/app';
   import { preferences, setPreference } from '$lib/stores/preferences';
+  import { t } from '$lib/i18n';
+  import type { Key } from '$lib/i18n/en';
 
   let { files, onclose }: { files: File[]; onclose: () => void } = $props();
 
@@ -17,7 +19,10 @@
   let target = $state<PdfTarget>('new');
   let remember = $state(false);
 
-  const title = $derived(files.length === 1 ? files[0].name : `${files.length} pdfs`);
+  // the file name is data and goes in as a placeholder, never as copy
+  const title = $derived(
+    files.length === 1 ? $t('pdfdialog.open', { name: files[0].name }) : $t('pdfdialog.open-many', { count: files.length })
+  );
 
   // the files are taken first, closing takes the props away with the dialog
   function read() {
@@ -56,7 +61,7 @@
   </svg>
 {/snippet}
 
-<Dialog title="Open {title}" description="Read it next to your notes, or write right on its pages." width={560} {onclose}>
+<Dialog title={title} description={$t('pdfdialog.description')} width={560} {onclose}>
   <div class="choices">
     <button class="choice" onclick={read}>
       <svg class="art" viewBox="0 0 64 40" aria-hidden="true">
@@ -66,18 +71,18 @@
         <rect class="pdf" x="41" y="8" width="16" height="22" />
         <path class="text" d="M43.5 12h10M43.5 15.5h11M43.5 19h8" />
       </svg>
-      <span class="choice-title">Read on the side</span>
-      <span class="choice-text">Opens in the reference panel. Snip parts of it into your notes.</span>
+      <span class="choice-title">{$t('pdfdialog.read-title')}</span>
+      <span class="choice-text">{$t('pdfdialog.read-text')}</span>
     </button>
 
     <div class="choice write">
       <button class="choice-head" onclick={write}>
         <span class="art-wrap">{@render sheet(layout, true)}</span>
-        <span class="choice-title">Write on it</span>
-        <span class="choice-text">Every page of it becomes a page you can write on.</span>
+        <span class="choice-title">{$t('pdfdialog.write-title')}</span>
+        <span class="choice-text">{$t('pdfdialog.write-text')}</span>
       </button>
       <div class="options">
-        <div class="seg layouts" role="radiogroup" aria-label="Layout">
+        <div class="seg layouts" role="radiogroup" aria-label={$t('pdfdialog.layout')}>
           {#each PDF_LAYOUTS as item (item.id)}
             <button
               class="seg-btn"
@@ -86,23 +91,23 @@
               aria-checked={layout === item.id}
               onclick={() => (layout = item.id)}>
               {@render sheet(item.id, false)}
-              <span>{item.label}</span>
+              <span>{$t(item.labelKey as Key)}</span>
             </button>
           {/each}
         </div>
         {#if $notebookOpen}
-          <div class="seg" role="radiogroup" aria-label="Where the pages go">
+          <div class="seg" role="radiogroup" aria-label={$t('pdfdialog.where')}>
             <button class="seg-btn wide" class:active={target === 'new'} role="radio" aria-checked={target === 'new'} onclick={() => (target = 'new')}>
-              New notebook
+              {$t('pdfdialog.target-new')}
             </button>
             <button
               class="seg-btn wide"
               class:active={target === 'append'}
               role="radio"
               aria-checked={target === 'append'}
-              title="After the last page of the notebook that is open"
+              title={$t('pdfdialog.target-append-hint')}
               onclick={() => (target = 'append')}>
-              This notebook
+              {$t('pdfdialog.target-append')}
             </button>
           </div>
         {/if}
@@ -111,11 +116,11 @@
   </div>
 
   {#snippet footer()}
-    <label class="remember" title="Change it again in Preferences, General">
+    <label class="remember" title={$t('pdfdialog.always-hint')}>
       <input type="checkbox" bind:checked={remember} />
-      Always do this
+      {$t('pdfdialog.always')}
     </label>
-    <button class="dialog-btn" onclick={onclose}>Cancel</button>
+    <button class="dialog-btn" onclick={onclose}>{$t('dialog.cancel')}</button>
   {/snippet}
 </Dialog>
 

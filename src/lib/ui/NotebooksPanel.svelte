@@ -4,32 +4,33 @@
   import { notebookMenu } from '$lib/editor/commands';
   import { countPages, timeAgo } from '$lib/format';
   import { contextMenu, library, notebookId, type NotebookSummary } from '$lib/stores/app';
+  import { t, tNow } from '$lib/i18n';
 
   function openMenu(e: MouseEvent, notebook: NotebookSummary) {
     e.preventDefault();
-    contextMenu.set({ x: e.clientX, y: e.clientY, items: notebookMenu(notebook) });
+    contextMenu.set({ x: e.clientX, y: e.clientY, items: notebookMenu(notebook, tNow) });
   }
 
   // the more button drops the same menu under itself, for pens and fingers
   function openMore(e: MouseEvent, notebook: NotebookSummary) {
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    contextMenu.set({ x: rect.left, y: rect.bottom + 2, items: notebookMenu(notebook) });
+    contextMenu.set({ x: rect.left, y: rect.bottom + 2, items: notebookMenu(notebook, tNow) });
   }
 </script>
 
 {#if $library.length === 0}
   <div class="empty">
     <Icon name="notebook" size={22} />
-    <p class="empty-title">Nothing saved here yet</p>
-    <p class="empty-text">Notebooks show up here once you write in them. They stay in this browser.</p>
+    <p class="empty-title">{$t('notebooks.empty')}</p>
+    <p class="empty-text">{$t('notebooks.empty-hint')}</p>
     <div class="empty-actions">
       <button class="empty-btn" onclick={() => actions.newNotebook('paper')}>
         <Icon name="plus" size={13} />
-        New notebook
+        {$t('left.new-notebook')}
       </button>
       <button class="empty-btn" onclick={() => actions.newNotebook('board')}>
         <Icon name="board" size={13} />
-        New whiteboard
+        {$t('left.new-whiteboard')}
       </button>
     </div>
   </div>
@@ -40,14 +41,16 @@
         <button
           class="main"
           onclick={() => actions.openNotebook(notebook.id)}
-          title={notebook.id === $notebookId ? 'Open now' : `Open ${notebook.name}`}>
+          title={notebook.id === $notebookId
+            ? $t('notebooks.open-now')
+            : $t('notebooks.open-hint', { name: notebook.name })}>
           <Icon name={notebook.kind === 'board' ? 'board' : 'notebook'} size={14} />
           <span class="text">
             <span class="name">{notebook.name}</span>
-            <span class="meta">{countPages(notebook.pageCount, notebook.kind)} &middot; {timeAgo(notebook.modifiedAt)}</span>
+            <span class="meta">{countPages(notebook.pageCount, notebook.kind, tNow)} &middot; {timeAgo(notebook.modifiedAt, tNow)}</span>
           </span>
         </button>
-        <button class="more" onclick={(e) => openMore(e, notebook)} title="Rename or delete" aria-label="More">
+        <button class="more" onclick={(e) => openMore(e, notebook)} title={$t('notebooks.more-hint')} aria-label={$t('notebooks.more')}>
           <Icon name="more" size={14} />
         </button>
       </div>

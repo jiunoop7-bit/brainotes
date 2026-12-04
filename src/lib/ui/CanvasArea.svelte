@@ -45,11 +45,11 @@
     const selected: MenuItem[] =
       $selectionCount > 0
         ? [
-            { label: 'Copy', shortcut: 'Ctrl+C', action: () => actions.copySelection() },
-            { label: 'Cut', shortcut: 'Ctrl+X', action: () => actions.cutSelection() },
-            { label: 'Duplicate', shortcut: 'Ctrl+D', action: () => actions.duplicateSelection() },
-            { label: 'Delete', shortcut: 'Delete', danger: true, action: () => actions.deleteSelection() },
-            { separator: true, label: '' }
+            { labelKey: 'menu.copy', shortcut: 'Ctrl+C', action: () => actions.copySelection() },
+            { labelKey: 'menu.cut', shortcut: 'Ctrl+X', action: () => actions.cutSelection() },
+            { labelKey: 'menu.duplicate', shortcut: 'Ctrl+D', action: () => actions.duplicateSelection() },
+            { labelKey: 'menu.delete', shortcut: 'Delete', danger: true, action: () => actions.deleteSelection() },
+            { separator: true }
           ]
         : [];
     contextMenu.set({
@@ -57,31 +57,31 @@
       y: e.clientY,
       items: [
         ...selected,
-        { label: 'Paste', shortcut: 'Ctrl+V', action: () => actions.paste(at) },
-        { label: 'Select all', shortcut: 'Ctrl+A', action: () => actions.selectAll() },
-        { separator: true, label: '' },
-        { label: 'Undo', shortcut: 'Ctrl+Z', disabled: !$history.canUndo, action: () => actions.undo() },
-        { label: 'Redo', shortcut: 'Ctrl+Shift+Z', disabled: !$history.canRedo, action: () => actions.redo() },
-        { separator: true, label: '' },
+        { labelKey: 'menu.paste', shortcut: 'Ctrl+V', action: () => actions.paste(at) },
+        { labelKey: 'menu.select-all', shortcut: 'Ctrl+A', action: () => actions.selectAll() },
+        { separator: true },
+        { labelKey: 'menu.undo', shortcut: 'Ctrl+Z', disabled: !$history.canUndo, action: () => actions.undo() },
+        { labelKey: 'menu.redo', shortcut: 'Ctrl+Shift+Z', disabled: !$history.canRedo, action: () => actions.redo() },
+        { separator: true },
         {
-          label: 'Paper',
+          labelKey: 'paper.paper',
           children: [
             ...PAPER_STYLES.map((style) => ({
-              label: style.label,
+              labelKey: style.labelKey,
               checked: $paperStyle === style.id,
               action: () => actions.setPaperStyle(style.id)
             })),
-            { separator: true, label: '' },
+            { separator: true },
             ...(Object.keys(PAPER_COLORS) as PaperColor[]).map((color) => ({
-              label: PAPER_COLORS[color].label,
+              labelKey: PAPER_COLORS[color].labelKey,
               checked: $paperColor === color,
               action: () => actions.setPaperColor(color)
             }))
           ]
         },
-        { label: 'Fit the page width', shortcut: 'Ctrl+0', action: () => actions.zoomReset() },
-        { separator: true, label: '' },
-        { label: 'New page', shortcut: 'Ctrl+Enter', action: () => actions.newPage() }
+        { labelKey: 'zoom.reset', shortcut: 'Ctrl+0', action: () => actions.zoomReset() },
+        { separator: true },
+        { labelKey: 'menu.new-page', shortcut: 'Ctrl+Enter', action: () => actions.newPage() }
       ]
     });
   }

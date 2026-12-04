@@ -6,80 +6,92 @@
   import { connectBridge, disconnectBridge, setBridgePort } from '$lib/bridge/connection';
   import { bridge } from '$lib/bridge/state';
   import { PDF_LAYOUTS } from '$lib/pdf/layout';
-  import { preferences, setPreference, type Preferences } from '$lib/stores/preferences';
+  import { setPreference, preferences, type Preferences } from '$lib/stores/preferences';
+  import { LOCALES, t, toLocale, type Locale } from '$lib/i18n';
+  import type { Key } from '$lib/i18n/en';
 
-  const workspaces = [
-    { value: 'notes', label: 'Notes' },
-    { value: 'study', label: 'Study' },
-    { value: 'board', label: 'Board' }
-  ];
+  const workspaces = $derived([
+    { value: 'notes', label: $t('workspace.notes') },
+    { value: 'study', label: $t('workspace.study') },
+    { value: 'board', label: $t('workspace.board') }
+  ]);
 
-  const pdfChoices = [
-    { value: 'ask', label: 'Ask every time' },
-    { value: 'reference', label: 'Read it on the side' },
-    { value: 'notebook', label: 'Write on it' }
-  ];
+  const pdfChoices = $derived([
+    { value: 'ask', label: $t('general.pdf-drop-ask') },
+    { value: 'reference', label: $t('general.pdf-drop-reference') },
+    { value: 'notebook', label: $t('general.pdf-drop-notebook') }
+  ]);
+
+  // every language names itself in its own script, so it is readable from
+  // whichever language the interface is in right now
+  const languages = $derived(
+    LOCALES.map((id) => ({ value: id, label: $t(`prefs.language.${id}` as Key) }))
+  );
 </script>
 
-<h3 class="section">Start</h3>
-<Field label="Workspace">
+<h3 class="section">{$t('general.start')}</h3>
+<Field label={$t('general.workspace')}>
   <SelectField
     value={$preferences.workspace}
     options={workspaces}
-    label="Default workspace"
+    label={$t('general.default-workspace')}
     onchange={(v) => setPreference('workspace', v as Preferences['workspace'])} />
 </Field>
-<p class="help">The workspace the app opens in. Ctrl+1, 2 and 3 switch between them at any time.</p>
+<p class="help">{$t('general.workspace-hint')}</p>
+<Field label={$t('prefs.language')}>
+  <SelectField
+    value={$preferences.language}
+    options={languages}
+    label={$t('prefs.language')}
+    onchange={(v) => setPreference('language', toLocale(v) as Locale)} />
+</Field>
+<p class="help">{$t('prefs.language.hint')}</p>
 
-<h3 class="section">PDFs</h3>
-<Field label="Dropped PDF">
+<h3 class="section">{$t('general.pdfs')}</h3>
+<Field label={$t('general.dropped-pdf')}>
   <SelectField
     value={$preferences.pdfDrop}
     options={pdfChoices}
-    label="What a dropped pdf does"
+    label={$t('general.pdf-drop-label')}
     onchange={(v) => setPreference('pdfDrop', v as Preferences['pdfDrop'])} />
 </Field>
-<p class="help">
-  Read it on the side opens the pdf in the reference panel, next to your notes. Write on it turns it into a notebook with the pdf pages
-  as paper.
-</p>
-<Field label="Layout">
+<p class="help">{$t('general.pdf-drop-hint')}</p>
+<Field label={$t('general.layout')}>
   <SelectField
     value={$preferences.pdfLayout}
-    options={PDF_LAYOUTS.map((l) => ({ value: l.id, label: l.label }))}
-    label="How a pdf page is laid out to write on it"
+    options={PDF_LAYOUTS.map((l) => ({ value: l.id, label: $t(l.labelKey as Key) }))}
+    label={$t('general.pdf-layout-hint')}
     onchange={(v) => setPreference('pdfLayout', v as Preferences['pdfLayout'])} />
 </Field>
-<p class="help">A full page, or the pdf page with lined room for notes below or beside it.</p>
+<p class="help">{$t('general.layout-help')}</p>
 
-<h3 class="section">Bridge</h3>
-<Field label="Bridge">
-  <ToggleField value={$bridge.on} label="Bridge" onchange={(v) => (v ? connectBridge() : disconnectBridge())} />
+<h3 class="section">{$t('general.bridge')}</h3>
+<Field label={$t('general.bridge')}>
+  <ToggleField
+    value={$bridge.on}
+    label={$t('general.bridge')}
+    onchange={(v) => (v ? connectBridge() : disconnectBridge())} />
 </Field>
-<p class="help">
-  Lets Claude Code or another coding agent read and write your notebooks through brainbridge, a small server running on this machine.
-  The tab talks to it over 127.0.0.1 only and the status bar shows what it does. Opening the app with ?bridge in the address switches it
-  on for that tab.
-</p>
-<Field label="Port">
+<p class="help">{$t('general.bridge-help')}</p>
+<Field label={$t('general.port')}>
   <NumberField
     value={$bridge.port}
     min={1}
     max={65535}
     step={1}
     precision={0}
-    label="Bridge port"
+    label={$t('general.bridge-port')}
     onchange={(v) => setBridgePort(Math.round(v))} />
 </Field>
-<p class="help">The port brainbridge listens on, 7332 unless it was started with another one.</p>
+<p class="help">{$t('general.port-help')}</p>
 
-<h3 class="section">About</h3>
-<p class="about">braiNOTES is open source under the MIT license. Your notes stay in this browser.</p>
-<nav class="links" aria-label="About">
-  <a href="https://github.com/swimmingbrain/brainotes" target="_blank" rel="noopener">GitHub</a>
-  <a href="/privacy" target="_blank" rel="noopener">Privacy</a>
-  <a href="/terms" target="_blank" rel="noopener">Terms</a>
-  <a href="/imprint" target="_blank" rel="noopener">Imprint</a>
+<h3 class="section">{$t('general.about')}</h3>
+<p class="about">{$t('general.about-text', { app: $t('brand.name') })}</p>
+<nav class="links" aria-label={$t('general.about')}>
+  <a href="https://github.com/swimmingbrain/brainotes" target="_blank" rel="noopener">{$t('general.github')}</a>
+  <a href="/privacy" target="_blank" rel="noopener">{$t('general.privacy')}</a>
+  <a href="/terms" target="_blank" rel="noopener">{$t('general.terms')}</a>
+  <a href="/imprint" target="_blank" rel="noopener">{$t('general.imprint')}</a>
 </nav>
 
 <style>

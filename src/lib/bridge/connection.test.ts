@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { get } from 'svelte/store';
+import { translateIn } from '$lib/i18n';
+import { DEFAULT_LOCALE } from '$lib/i18n/types';
 
 vi.mock('./commands', () => ({
   describe: () => null,
@@ -109,7 +111,7 @@ describe('the bridge connection', () => {
 
     ws.receive(WELCOME);
     expect(get(bridge).state).toBe('connected');
-    expect(toasts()).toContain('Bridge connected');
+    expect(toasts()).toContain(translateIn(DEFAULT_LOCALE, 'toast.bridge.connected'));
     await settle();
     expect(ws.sent).toContainEqual({ type: 'event', name: 'document', data: { notebook: null } });
     remove();
@@ -189,7 +191,7 @@ describe('the bridge connection', () => {
     last().receive({ type: 'replaced' });
     last().drop(4000);
     expect(get(bridge)).toMatchObject({ on: true, state: 'off' });
-    expect(toasts()).toContain('Another tab took over the bridge');
+    expect(toasts()).toContain(translateIn(DEFAULT_LOCALE, 'toast.bridge.taken-over'));
     vi.advanceTimersByTime(60000);
     expect(FakeSocket.all).toHaveLength(1);
 
@@ -217,7 +219,7 @@ describe('the bridge connection', () => {
     expect(ws.readyState).toBe(3);
     expect(get(bridge)).toMatchObject({ on: false, state: 'off', lastAction: null });
     expect(get(preferences).bridge).toBe(false);
-    expect(toasts()).toContain('Bridge disconnected');
+    expect(toasts()).toContain(translateIn(DEFAULT_LOCALE, 'toast.bridge.disconnected'));
     vi.advanceTimersByTime(60000);
     expect(FakeSocket.all).toHaveLength(1);
     remove();
@@ -264,7 +266,10 @@ describe('the bridge connection', () => {
   });
 
   it('asks once to allow the connection on a public site, never on this machine', async () => {
-    const hints = (messages: string[]) => messages.filter((m) => m.includes('apps on this device')).length;
+    // the permission hint is one whole sentence in the dictionary, so the test
+    // counts that sentence rather than a fragment of it
+    const hint = translateIn(DEFAULT_LOCALE, 'toast.bridge.permission');
+    const hints = (messages: string[]) => messages.filter((m) => m === hint).length;
 
     const local = await load('http://localhost:5173/?bridge');
     const removeLocal = local.connection.installBridge();

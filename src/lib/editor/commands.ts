@@ -20,6 +20,13 @@ import {
 import type { PaperColor, PaperStyle } from '$lib/stores/preferences';
 import { connectBridge, disconnectBridge } from '$lib/bridge/connection';
 import { askForProject, openInTex } from '$lib/bridge/tex';
+import type { Key } from '$lib/i18n/en';
+import type { Vars } from '$lib/i18n/types';
+
+// the translate function handed in by the caller, so a command list is rebuilt
+// whenever the interface language changes instead of freezing the one it was
+// built with
+export type Translate = (key: Key, vars?: Vars) => string;
 
 export interface Command {
   id: string;
@@ -29,43 +36,44 @@ export interface Command {
   action: () => void;
 }
 
-export const PAPER_STYLES: { id: PaperStyle; label: string }[] = [
-  { id: 'blank', label: 'Blank' },
-  { id: 'lines', label: 'Lines' },
-  { id: 'grid', label: 'Grid' },
-  { id: 'dots', label: 'Dots' }
+export const PAPER_STYLES: { id: PaperStyle; labelKey: Key }[] = [
+  { id: 'blank', labelKey: 'paper.blank' },
+  { id: 'lines', labelKey: 'paper.lines' },
+  { id: 'grid', labelKey: 'paper.grid' },
+  { id: 'dots', labelKey: 'paper.dots' }
 ];
 
 export function renameNotebook() {
   dialog.set({ kind: 'rename', target: 'notebook', name: get(notebookName) });
 }
 
-export function confirmDeleteNotebook(notebook: NotebookSummary) {
-  const what = notebook.kind === 'board' ? 'boards' : 'pages';
+export function confirmDeleteNotebook(notebook: NotebookSummary, t: Translate) {
+  const board = notebook.kind === 'board';
+  const what = board ? t('word.board-cap') : t('word.page-cap');
   dialog.set({
     kind: 'confirm',
-    title: notebook.kind === 'board' ? 'Delete whiteboard' : 'Delete notebook',
-    message: `"${notebook.name}" goes away with all its ${what}. This can't be undone.`,
-    confirm: 'Delete',
+    title: board ? t('confirm.delete-board') : t('confirm.delete-notebook'),
+    message: t('confirm.delete-notebook-message', { name: notebook.name, what }),
+    confirm: t('menu.delete'),
     danger: true,
     onconfirm: () => actions.deleteNotebook(notebook.id)
   });
 }
 
-export function notebookMenu(notebook: NotebookSummary): MenuItem[] {
+export function notebookMenu(notebook: NotebookSummary, t: Translate): MenuItem[] {
   return [
-    { label: 'Open', action: () => actions.openNotebook(notebook.id) },
+    { labelKey: 'menu.open', action: () => actions.openNotebook(notebook.id) },
     {
-      label: 'Rename',
+      labelKey: 'menu.rename',
       action: () => dialog.set({ kind: 'rename', target: 'notebook', id: notebook.id, name: notebook.name })
     },
-    { separator: true, label: '' },
-    { label: 'Delete', danger: true, action: () => confirmDeleteNotebook(notebook) }
+    { separator: true },
+    { labelKey: 'menu.delete', danger: true, action: () => confirmDeleteNotebook(notebook, t) }
   ];
 }
 
 // the shortcut strings are only labels, the keys are bound in shortcuts.ts
-export function buildCommands(visible: Record<ToolId, boolean>): Command[] {
+export function buildCommands(visible: Record<ToolId, boolean>, t: Translate): Command[] {
   const c = (id: string, label: string, category: string, action: () => unknown, shortcut?: string): Command => ({
     id,
     label,
@@ -74,64 +82,96 @@ export function buildCommands(visible: Record<ToolId, boolean>): Command[] {
     action: () => void action()
   });
 
+  const catNotebook = t('command.category.notebook');
+  const catPages = t('command.category.pages');
+  const catEdit = t('command.category.edit');
+  const catView = t('command.category.view');
+
   const commands: Command[] = [
-    c('new-notebook', 'New notebook', 'Notebook', () => actions.newNotebook('paper')),
-    c('new-whiteboard', 'New whiteboard', 'Notebook', () => actions.newNotebook('board')),
-    c('rename-notebook', 'Rename notebook', 'Notebook', renameNotebook),
-    c('library', 'Show the library', 'Notebook', () => showLeftTab('notebooks')),
-    c('close-notebook', 'Close notebook', 'Notebook', () => actions.closeNotebook()),
-    c('import', 'Import a PDF or images', 'Notebook', () => actions.importFiles(), 'Ctrl+O'),
-    c('open-reference', 'Open a PDF on the side', 'Notebook', () => actions.openReference()),
-    c('open-file', 'Open a .brainotes file', 'Notebook', openNotebookFile),
-    c('export-pdf', 'Export as PDF', 'Notebook', () => actions.exportNotebook('pdf', 'all')),
-    c('export-pdf-page', 'Export this page as PDF', 'Notebook', () => actions.exportNotebook('pdf', 'page')),
-    c('export-png', 'Export this page as PNG', 'Notebook', () => actions.exportNotebook('png', 'page')),
-    c('export-file', 'Export a .brainotes file', 'Notebook', () => actions.exportNotebook('brainotes')),
-    c('link-tex', 'Link TeXbrain project', 'Notebook', askForProject),
-    c('open-tex', 'Open in TeXbrain', 'Notebook', openInTex),
+    c('new-notebook', t('command.new-notebook'), catNotebook, () => actions.newNotebook('paper')),
+    c('new-whiteboard', t('command.new-whiteboard'), catNotebook, () => actions.newNotebook('board')),
+    c('rename-notebook', t('command.rename-notebook'), catNotebook, () =>
+      renameNotebook()
+    ),
+    c('library', t('command.library'), catNotebook, () => showLeftTab('notebooks')),
+    c('close-notebook', t('command.close-notebook'), catNotebook, () => actions.closeNotebook()),
+    c('import', t('command.import'), catNotebook, () => actions.importFiles(), 'Ctrl+O'),
+    c('open-reference', t('command.open-reference'), catNotebook, () => actions.openReference()),
+    c('open-file', t('command.open-file'), catNotebook, openNotebookFile),
+    c('export-pdf', t('command.export-pdf'), catNotebook, () => actions.exportNotebook('pdf', 'all')),
+    c('export-pdf-page', t('command.export-pdf-page'), catNotebook, () =>
+      actions.exportNotebook('pdf', 'page')
+    ),
+    c('export-png', t('command.export-png'), catNotebook, () => actions.exportNotebook('png', 'page')),
+    c('export-file', t('command.export-file'), catNotebook, () => actions.exportNotebook('brainotes')),
+    c('link-tex', t('command.link-tex'), catNotebook, askForProject),
+    c('open-tex', t('command.open-tex'), catNotebook, openInTex),
 
-    c('new-page', 'New page', 'Pages', () => actions.newPage(), 'Ctrl+Enter'),
-    c('next-page', 'Next page', 'Pages', () => actions.nextPage(), 'PageDown'),
-    c('previous-page', 'Previous page', 'Pages', () => actions.previousPage(), 'PageUp'),
-    c('duplicate-page', 'Duplicate this page', 'Pages', () => actions.duplicatePage(get(pageIndex))),
-    c('delete-page', 'Delete this page', 'Pages', () => actions.deletePage(get(pageIndex))),
+    c('new-page', t('command.new-page'), catPages, () => actions.newPage(), 'Ctrl+Enter'),
+    c('next-page', t('command.next-page'), catPages, () => actions.nextPage(), 'PageDown'),
+    c('previous-page', t('command.previous-page'), catPages, () => actions.previousPage(), 'PageUp'),
+    c('duplicate-page', t('command.duplicate-page'), catPages, () => actions.duplicatePage(get(pageIndex))),
+    c('delete-page', t('command.delete-page'), catPages, () => actions.deletePage(get(pageIndex))),
 
-    c('undo', 'Undo', 'Edit', () => actions.undo(), 'Ctrl+Z'),
-    c('redo', 'Redo', 'Edit', () => actions.redo(), 'Ctrl+Shift+Z'),
-    c('select-all', 'Select all', 'Edit', () => actions.selectAll(), 'Ctrl+A'),
-    c('copy', 'Copy selection', 'Edit', () => actions.copySelection(), 'Ctrl+C'),
-    c('cut', 'Cut selection', 'Edit', () => actions.cutSelection(), 'Ctrl+X'),
-    c('paste', 'Paste', 'Edit', () => actions.paste(), 'Ctrl+V'),
-    c('duplicate', 'Duplicate selection', 'Edit', () => actions.duplicateSelection(), 'Ctrl+D'),
-    c('delete', 'Delete selection', 'Edit', () => actions.deleteSelection(), 'Delete'),
-    c('deselect', 'Clear the selection', 'Edit', () => actions.clearSelection(), 'Escape'),
-    c('insert-image', 'Insert a picture', 'Edit', () => actions.insertImage()),
+    c('undo', t('command.undo'), catEdit, () => actions.undo(), 'Ctrl+Z'),
+    c('redo', t('command.redo'), catEdit, () => actions.redo(), 'Ctrl+Shift+Z'),
+    c('select-all', t('command.select-all'), catEdit, () => actions.selectAll(), 'Ctrl+A'),
+    c('copy', t('command.copy'), catEdit, () => actions.copySelection(), 'Ctrl+C'),
+    c('cut', t('command.cut'), catEdit, () => actions.cutSelection(), 'Ctrl+X'),
+    c('paste', t('command.paste'), catEdit, () => actions.paste(), 'Ctrl+V'),
+    c('duplicate', t('command.duplicate'), catEdit, () => actions.duplicateSelection(), 'Ctrl+D'),
+    c('delete', t('command.delete'), catEdit, () => actions.deleteSelection(), 'Delete'),
+    c('deselect', t('command.deselect'), catEdit, () => actions.clearSelection(), 'Escape'),
+    c('insert-image', t('command.insert-image'), catEdit, () => actions.insertImage()),
 
-    c('zoom-in', 'Zoom in', 'View', () => actions.zoomIn(), 'Ctrl+='),
-    c('zoom-out', 'Zoom out', 'View', () => actions.zoomOut(), 'Ctrl+-'),
-    c('zoom-reset', 'Fit the page width', 'View', () => actions.zoomReset(), 'Ctrl+0'),
-    c('toggle-left', 'Toggle the pages panel', 'View', toggleLeftPanel, 'Ctrl+B'),
-    c('toggle-right', 'Toggle the reference panel', 'View', toggleRightPanel, 'Ctrl+Alt+B'),
-    c('present', 'Present (fullscreen)', 'View', togglePresent, 'Ctrl+Shift+F'),
-    c('shortcuts', 'Keyboard shortcuts', 'View', () => dialog.set({ kind: 'shortcuts' }), 'Shift+/'),
-    c('preferences', 'Preferences', 'View', () => dialog.set({ kind: 'preferences' }), 'Ctrl+,'),
-    c('bridge-connect', 'Bridge: connect', 'View', connectBridge),
-    c('bridge-disconnect', 'Bridge: disconnect', 'View', disconnectBridge)
+    c('zoom-in', t('command.zoom-in'), catView, () => actions.zoomIn(), 'Ctrl+='),
+    c('zoom-out', t('command.zoom-out'), catView, () => actions.zoomOut(), 'Ctrl+-'),
+    c('zoom-reset', t('command.zoom-reset'), catView, () => actions.zoomReset(), 'Ctrl+0'),
+    c('toggle-left', t('command.toggle-left'), catView, toggleLeftPanel, 'Ctrl+B'),
+    c('toggle-right', t('command.toggle-right'), catView, toggleRightPanel, 'Ctrl+Alt+B'),
+    c('present', t('command.present'), catView, togglePresent, 'Ctrl+Shift+F'),
+    c('shortcuts', t('command.shortcuts'), catView, () => dialog.set({ kind: 'shortcuts' }), 'Shift+/'),
+    c('preferences', t('command.preferences'), catView, () => dialog.set({ kind: 'preferences' }), 'Ctrl+,'),
+    c('bridge-connect', t('command.bridge-connect'), catView, connectBridge),
+    c('bridge-disconnect', t('command.bridge-disconnect'), catView, disconnectBridge)
   ];
 
   for (const ws of WORKSPACES) {
-    commands.push(c(`workspace-${ws.id}`, `Workspace: ${ws.label}`, 'View', () => setWorkspace(ws.id), ws.shortcut));
+    commands.push(
+      c(
+        `workspace-${ws.id}`,
+        t('command.workspace', { name: t(ws.labelKey as Key) }),
+        catView,
+        () => setWorkspace(ws.id),
+        ws.shortcut
+      )
+    );
   }
   for (const style of PAPER_STYLES) {
-    commands.push(c(`paper-${style.id}`, `Paper: ${style.label}`, 'Pages', () => actions.setPaperStyle(style.id)));
+    commands.push(
+      c(`paper-${style.id}`, t('command.paper', { name: t(style.labelKey) }), catPages, () =>
+        actions.setPaperStyle(style.id)
+      )
+    );
   }
   for (const color of Object.keys(PAPER_COLORS) as PaperColor[]) {
-    const label = PAPER_COLORS[color].label;
-    commands.push(c(`paper-${color}`, `Paper color: ${label}`, 'Pages', () => actions.setPaperColor(color)));
+    commands.push(
+      c(
+        `paper-${color}`,
+        t('command.paper-color', { name: t(PAPER_COLORS[color].labelKey as Key) }),
+        catPages,
+        () => actions.setPaperColor(color)
+      )
+    );
   }
+  const catTools = t('command.category.tools');
   for (const tool of tools) {
     if (!visible[tool.id]) continue;
-    commands.push(c(`tool-${tool.id}`, `Tool: ${tool.label}`, 'Tools', () => activeTool.set(tool.id), tool.shortcut));
+    commands.push(
+      c(`tool-${tool.id}`, t('command.tool', { name: t(tool.labelKey as Key) }), catTools, () =>
+        activeTool.set(tool.id)
+      , tool.shortcut)
+    );
   }
 
   // runs once the palette closed, so a dialog it opens does not fight it for the keyboard

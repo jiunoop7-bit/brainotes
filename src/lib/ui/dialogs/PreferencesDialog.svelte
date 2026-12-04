@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import Dialog from '../Dialog.svelte';
+  import { t } from '$lib/i18n';
   import GeneralPrefs from './prefs/GeneralPrefs.svelte';
   import ToolsPrefs from './prefs/ToolsPrefs.svelte';
   import PensPrefs from './prefs/PensPrefs.svelte';
@@ -21,9 +22,9 @@
   ];
 </script>
 
-<Dialog title="Preferences" description="Changes apply at once and stay in this browser." width={640} {onclose}>
+<Dialog title={$t('dialog.preferences.title')} description="Changes apply at once and stay in this browser." width={640} {onclose}>
   <div class="prefs">
-    <nav class="categories" aria-label="Categories">
+    <nav class="categories" aria-label={$t('prefs.categories')}>
       {#each categories as c (c.id)}
         <button class="category" class:active={category === c.id} aria-current={category === c.id} onclick={() => (category = c.id)}>
           {c.label}
@@ -45,7 +46,7 @@
     </div>
   </div>
   {#snippet footer()}
-    <button class="dialog-btn primary" onclick={onclose}>Done</button>
+    <button class="dialog-btn primary" onclick={onclose}>{$t('dialog.done')}</button>
   {/snippet}
 </Dialog>
 

@@ -1,5 +1,6 @@
 import { writable } from 'svelte/store';
 import { addToast } from '$lib/stores/app';
+import { tNow } from '$lib/i18n';
 
 export const presenting = writable(false);
 
@@ -10,7 +11,7 @@ export function togglePresent() {
     return;
   }
   document.documentElement.requestFullscreen().catch(() => {
-    addToast('This browser did not allow fullscreen', 'warning');
+    addToast(tNow('toast.present.fullscreen-denied'), 'warning');
   });
 }
 

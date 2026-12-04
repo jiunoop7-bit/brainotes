@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n';
   import { sameColor } from '$lib/editor/colors';
 
   let {
@@ -31,8 +32,8 @@
       {disabled}
       onclick={() => onchange(color)}></button>
   {/each}
-  <label class="swatch custom" class:active={custom} title="Any color" style={custom ? `background: ${value}` : ''}>
-    <input type="color" {value} {disabled} aria-label="Any color" onchange={(e) => onchange(e.currentTarget.value)} />
+  <label class="swatch custom" class:active={custom} title={$t('swatch.any-color')} style={custom ? `background: ${value}` : ''}>
+    <input type="color" {value} {disabled} aria-label={$t('swatch.any-color')} onchange={(e) => onchange(e.currentTarget.value)} />
   </label>
 </div>
 

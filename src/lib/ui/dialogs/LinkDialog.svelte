@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import Dialog from '../Dialog.svelte';
   import { linkProject } from '$lib/bridge/tex';
+  import { t } from '$lib/i18n';
 
   let { tex, onclose }: { tex: string; onclose: () => void } = $props();
 
@@ -26,8 +27,8 @@
 </script>
 
 <Dialog
-  title="Link TeXbrain project"
-  description="The TeXbrain project these notes are written up in. Leave it empty to unlink."
+  title={$t('link.title')}
+  description={$t('link.description')}
   width={380}
   {onclose}>
   <!-- svelte-ignore a11y_autofocus -->
@@ -36,15 +37,15 @@
     bind:value={name}
     spellcheck="false"
     maxlength="120"
-    placeholder="Project name"
-    aria-label="Project name"
+    placeholder={$t('link.project-name')}
+    aria-label={$t('link.project-name')}
     autofocus
     {onkeydown}
     onfocus={(e) => e.currentTarget.select()} />
   {#snippet footer()}
-    <button class="dialog-btn" onclick={onclose}>Cancel</button>
+    <button class="dialog-btn" onclick={onclose}>{$t('dialog.cancel')}</button>
     <button class="dialog-btn primary" onclick={apply} disabled={!name.trim() && !tex}>
-      {name.trim() || !tex ? 'Link' : 'Unlink'}
+      {name.trim() || !tex ? $t('link.link') : $t('link.unlink')}
     </button>
   {/snippet}
 </Dialog>

@@ -9,6 +9,7 @@
   import { addFavourite, makeDefaultPen, PEN_TYPE_OPTIONS } from '$lib/editor/pens';
   import { activeTool, currentPen, dialog, setToolOption, toolOptions, type MenuItem } from '$lib/stores/app';
   import type { PenType } from '$lib/stores/preferences';
+  import { t } from '$lib/i18n';
 
   const marker = $derived($activeTool === 'highlighter');
   const pen = $derived(currentPen($activeTool, $toolOptions));
@@ -33,32 +34,52 @@
   }
 
   const menu = $derived<MenuItem[]>([
-    { label: 'Add to favourites', action: () => addFavourite(pen) },
-    { label: 'Make default pen', action: () => makeDefaultPen(pen) },
-    { separator: true, label: '' },
-    { label: 'Edit favourites...', action: () => dialog.set({ kind: 'preferences', category: 'pens' }) }
+    { labelKey: 'penoptions.add-favourite', action: () => addFavourite(pen) },
+    { labelKey: 'penoptions.make-default', action: () => makeDefaultPen(pen) },
+    { separator: true },
+    { labelKey: 'penoptions.edit', action: () => dialog.set({ kind: 'preferences', category: 'pens' }) }
   ]);
+
+  const typeOptions = $derived(PEN_TYPE_OPTIONS.map((o) => ({ value: o.value, label: $t(o.labelKey) })));
 </script>
 
 <PenChips />
 <span class="sep"></span>
-<SwatchRow value={pen.color} colors={marker ? HIGHLIGHTER_COLORS : INK_COLORS} onchange={setColor} label="Pen color" />
+<SwatchRow
+  value={pen.color}
+  colors={marker ? HIGHLIGHTER_COLORS : INK_COLORS}
+  onchange={setColor}
+  label={$t('penoptions.color')} />
 <span class="sep"></span>
-<span class="label">size</span>
+<span class="label">{$t('penoptions.size-label')}</span>
 <div class="size">
   {#if marker}
-    <Slider value={pen.size} min={6} max={40} step={1} precision={0} label="Highlighter size" onchange={setSize} />
+    <Slider
+      value={pen.size}
+      min={6}
+      max={40}
+      step={1}
+      precision={0}
+      label={$t('penoptions.highlighter-size')}
+      onchange={setSize} />
   {:else}
-    <Slider value={pen.size} min={0.5} max={12} step={0.5} precision={1} label="Pen size" onchange={setSize} />
+    <Slider
+      value={pen.size}
+      min={0.5}
+      max={12}
+      step={0.5}
+      precision={1}
+      label={$t('penoptions.pen-size')}
+      onchange={setSize} />
   {/if}
 </div>
 <span class="sep"></span>
 <div class="type">
-  <SelectField value={pen.type} options={PEN_TYPE_OPTIONS} label="Pen type" onchange={setType} />
+  <SelectField value={pen.type} options={typeOptions} label={$t('penoptions.pen-type')} onchange={setType} />
 </div>
 <Menu items={menu}>
   {#snippet trigger({ toggle })}
-    <button class="icon-btn" onclick={toggle} title="Favourites and default pen" aria-label="Pen options">
+    <button class="icon-btn" onclick={toggle} title={$t('penoptions.hint')} aria-label={$t('penoptions.options')}>
       <Icon name="more" size={14} />
     </button>
   {/snippet}

@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import Dialog from '../Dialog.svelte';
   import { actions } from '$lib/editor/actions';
+  import { t } from '$lib/i18n';
 
   let { id, name: current, onclose }: { id?: string; name: string; onclose: () => void } = $props();
 
@@ -25,20 +26,20 @@
   }
 </script>
 
-<Dialog title="Rename notebook" description="Give it a name you will recognise later." width={380} {onclose}>
+<Dialog title={$t('dialog.rename.title')} description={$t('rename.description')} width={380} {onclose}>
   <!-- svelte-ignore a11y_autofocus -->
   <input
     class="text"
     bind:value={name}
     spellcheck="false"
     maxlength="120"
-    aria-label="Name"
+    aria-label={$t('rename.name')}
     autofocus
     {onkeydown}
     onfocus={(e) => e.currentTarget.select()} />
   {#snippet footer()}
-    <button class="dialog-btn" onclick={onclose}>Cancel</button>
-    <button class="dialog-btn primary" onclick={apply} disabled={!name.trim()}>Rename</button>
+    <button class="dialog-btn" onclick={onclose}>{$t('dialog.cancel')}</button>
+    <button class="dialog-btn primary" onclick={apply} disabled={!name.trim()}>{$t('dialog.rename.title')}</button>
   {/snippet}
 </Dialog>
 

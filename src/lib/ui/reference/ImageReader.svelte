@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n';
   import { tick } from 'svelte';
   import Icon from '../Icon.svelte';
   import { snipImage } from '$lib/editor/references';
@@ -105,17 +106,17 @@
 <div class="reader">
   <div class="bar">
     <span class="name" title={name}>{name}</span>
-    <button class="bar-btn" onclick={() => zoomTo(zoom / ZOOM_STEP)} title="Zoom out (Ctrl+wheel)" aria-label="Zoom out">
+    <button class="bar-btn" onclick={() => zoomTo(zoom / ZOOM_STEP)} title={$t('zoom.wheel-out-hint')} aria-label={$t('zoom.out')}>
       <Icon name="zoomOut" size={13} />
     </button>
-    <button class="bar-btn zoom" onclick={() => zoomTo(1)} title="Fit the width">{Math.round(zoom * 100)}%</button>
-    <button class="bar-btn" onclick={() => zoomTo(zoom * ZOOM_STEP)} title="Zoom in (Ctrl+wheel)" aria-label="Zoom in">
+    <button class="bar-btn zoom" onclick={() => zoomTo(1)} title={$t('ref.fit-width')}>{Math.round(zoom * 100)}%</button>
+    <button class="bar-btn" onclick={() => zoomTo(zoom * ZOOM_STEP)} title={$t('zoom.wheel-in-hint')} aria-label={$t('zoom.in')}>
       <Icon name="zoomIn" size={13} />
     </button>
   </div>
   <div class="scroller" bind:this={scroller} bind:clientWidth={viewW} use:wheel>
     {#if failed}
-      <p class="note">This picture is not stored any more.</p>
+      <p class="note">{$t('ref.image-gone')}</p>
     {:else if url}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div

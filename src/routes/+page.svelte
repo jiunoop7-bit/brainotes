@@ -24,6 +24,7 @@
   import { watchFullscreen } from '$lib/editor/present';
   import { MIN_LEFT, MIN_RIGHT, notebookName, notebookOpen, panels, starting, updatePanels } from '$lib/stores/app';
   import { preferences } from '$lib/stores/preferences';
+  import { t, tNow } from '$lib/i18n';
 
   const RAIL = 34;
   const SPLITTER = 3;
@@ -32,7 +33,11 @@
 
   let mainWidth = $state(1200);
 
-  const commands = $derived(buildCommands($preferences.tools));
+  // rebuilt on a language switch, the labels are made when the list is made
+  const commands = $derived.by(() => {
+    void $t;
+    return buildCommands($preferences.tools, tNow);
+  });
 
   const free = $derived(
     mainWidth - RAIL - ($panels.leftOpen ? SPLITTER : 0) - ($panels.rightOpen ? SPLITTER : 0)
@@ -78,7 +83,7 @@
 </script>
 
 <svelte:head>
-  <title>{$notebookOpen ? `braiNOTES | ${$notebookName}` : 'braiNOTES'}</title>
+  <title>{$notebookOpen ? `${$t('brand.name')} | ${$notebookName}` : $t('brand.name')}</title>
 </svelte:head>
 
 <div class="app">

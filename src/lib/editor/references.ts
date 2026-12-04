@@ -11,6 +11,7 @@ import { capScale, openPdf, renderPart, warmPdf, type Part } from '$lib/pdf/pdf'
 import { deleteAsset, getAsset, listAssets, listPages, putAsset } from '$lib/storage/db';
 import { activeTool, addToast, notebookId, panels, setWorkspace, updatePanels, workspace } from '$lib/stores/app';
 import { preferences } from '$lib/stores/preferences';
+import { tNow } from '$lib/i18n';
 import {
   activeReference,
   referenceFocus,
@@ -69,7 +70,7 @@ async function ensureNotebook(file: File) {
 async function openFiles(files: File[]) {
   const usable = files.filter((f) => isPdf(f) || isImage(f));
   if (usable.length === 0) {
-    if (files.length > 0) addToast('Only pdfs and pictures can be read on the side', 'info');
+    if (files.length > 0) addToast(tNow('toast.reference.only-pdf-pictures'), 'info');
     return;
   }
   await ensureNotebook(usable[0]);
@@ -96,7 +97,7 @@ async function openFiles(files: File[]) {
       }
     } catch (err) {
       console.error(err);
-      addToast(`${file.name} could not be stored in the browser`, 'error', 5000);
+      addToast(tNow('toast.file.store-failed', { name: file.name }), 'error', 5000);
       continue;
     }
     if (openDoc() !== doc) return;
@@ -137,7 +138,7 @@ export async function showSource(source: ImageSource) {
   if (!get(references).some((r) => r.id === source.assetId)) {
     const asset = await getAsset(source.assetId).catch(() => undefined);
     if (!asset || asset.kind !== 'pdf') {
-      addToast('The pdf this clip came from is not stored any more', 'warning');
+      addToast(tNow('toast.reference.source-gone'), 'warning');
       return;
     }
     if (openDoc() !== doc) return;
@@ -182,7 +183,7 @@ export async function snip(file: string, page: number, part?: Part) {
     lastClip = item?.id ?? '';
   } catch (err) {
     console.warn(err);
-    addToast('That part of the pdf could not be cut out', 'warning');
+    addToast(tNow('toast.reference.pdf-clip-failed'), 'warning');
   }
 }
 
@@ -199,7 +200,7 @@ export async function snipImage(file: string, part: Part) {
     lastClip = item?.id ?? '';
   } catch (err) {
     console.warn(err);
-    addToast('That part of the picture could not be cut out', 'warning');
+    addToast(tNow('toast.reference.image-clip-failed'), 'warning');
   }
 }
 
@@ -254,7 +255,7 @@ notebookId.subscribe((id) => void loadRefs(id));
 activeTool.subscribe((tool) => {
   if (tool !== 'snip' || !openDoc()) return;
   if (!get(panels).rightOpen) showReferencePanel(true);
-  if (get(references).length === 0) addToast('Open a pdf on the side to snip from it', 'info', 4000);
+  if (get(references).length === 0) addToast(tNow('toast.reference.open-pdf-first'), 'info', 4000);
 });
 
 plugActions({

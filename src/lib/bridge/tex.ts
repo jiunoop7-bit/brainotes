@@ -4,6 +4,7 @@ import { addToast, dialog, notebookTex } from '$lib/stores/app';
 import { bridgeEvent } from './connection';
 import { DEFAULT_PORT } from './protocol';
 import { bridge } from './state';
+import { tNow } from '$lib/i18n';
 
 // texbrain, the latex editor the notes get written up in
 export const TEX_APP = 'https://tex.swimmingbrain.dev';
@@ -24,7 +25,7 @@ export function linkProject(project: string | null): boolean {
 
 export function askForProject(): void {
   if (!openDoc()) {
-    addToast('Open a notebook first', 'info');
+    addToast(tNow('toast.open-notebook-first'), 'info');
     return;
   }
   dialog.set({ kind: 'link', tex: get(notebookTex) });

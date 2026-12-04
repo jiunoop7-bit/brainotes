@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n';
   import { samePen } from '$lib/editor/pens';
   import { activeTool, currentPen, toolOptions, usePen } from '$lib/stores/app';
   import { preferences } from '$lib/stores/preferences';
@@ -11,7 +12,7 @@
   }
 </script>
 
-<div class="chips" role="radiogroup" aria-label="Favourite pens">
+<div class="chips" role="radiogroup" aria-label={$t('pens.favourite')}>
   {#each $preferences.pens as pen (pen.id)}
     <button
       class="chip"

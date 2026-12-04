@@ -1,17 +1,18 @@
 <script lang="ts">
+  import { t } from '$lib/i18n';
   import Icon from '../Icon.svelte';
   import { actions } from '$lib/editor/actions';
   import { zoomPercent } from '$lib/stores/app';
 </script>
 
 <div class="zoom">
-  <button class="icon-btn" onclick={() => actions.zoomOut()} title="Zoom out (Ctrl+-)" aria-label="Zoom out">
+  <button class="icon-btn" onclick={() => actions.zoomOut()} title={$t('zoom.out-hint')} aria-label={$t('zoom.out')}>
     <Icon name="zoomOut" size={14} />
   </button>
-  <button class="percent" onclick={() => actions.zoomReset()} title="Fit the page width (Ctrl+0)">
+  <button class="percent" onclick={() => actions.zoomReset()} title={$t('zoom.fit-hint')}>
     {$zoomPercent}%
   </button>
-  <button class="icon-btn" onclick={() => actions.zoomIn()} title="Zoom in (Ctrl+=)" aria-label="Zoom in">
+  <button class="icon-btn" onclick={() => actions.zoomIn()} title={$t('zoom.in-hint')} aria-label={$t('zoom.in')}>
     <Icon name="zoomIn" size={14} />
   </button>
 </div>

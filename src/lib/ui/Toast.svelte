@@ -1,5 +1,6 @@
 <script lang="ts">
   import { toasts } from '$lib/stores/app';
+  import { t } from '$lib/i18n';
 
   const typeColors: Record<string, string> = {
     info: 'var(--accent)',
@@ -18,7 +19,7 @@
     {#each $toasts as toast (toast.id)}
       <div class="toast" style="border-left-color: {typeColors[toast.type]}">
         <span>{toast.message}</span>
-        <button class="close-btn" onclick={() => dismiss(toast.id)} aria-label="Close">&#xd7;</button>
+        <button class="close-btn" onclick={() => dismiss(toast.id)} aria-label={$t('a11y.close')}>&#xd7;</button>
       </div>
     {/each}
   </div>

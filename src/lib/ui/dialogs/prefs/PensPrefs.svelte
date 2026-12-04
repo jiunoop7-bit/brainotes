@@ -5,6 +5,11 @@
   import SelectField from '../../SelectField.svelte';
   import { newPenId, PEN_TYPE_OPTIONS } from '$lib/editor/pens';
   import { preferences, setPreference, type PenPreset, type PenType } from '$lib/stores/preferences';
+  import { t } from '$lib/i18n';
+
+  // the pen kinds keep their key, the label is built where it is shown so a
+  // language switch reaches the field too
+  const typeOptions = $derived(PEN_TYPE_OPTIONS.map((o) => ({ value: o.value, label: $t(o.labelKey) })));
 
   function updatePen(id: string, change: Partial<PenPreset>) {
     preferences.update((p) => ({ ...p, pens: p.pens.map((pen) => (pen.id === id ? { ...pen, ...change } : pen)) }));
@@ -34,13 +39,13 @@
   }
 </script>
 
-<h3 class="section">Favourite pens</h3>
+<h3 class="section">{$t('pens.favourite')}</h3>
 <div class="pens">
   <div class="row head">
-    <span class="col-default">default</span>
-    <span class="col-type">type</span>
-    <span class="col-color">color</span>
-    <span class="col-size">size</span>
+    <span class="col-default">{$t('pens.default-column')}</span>
+    <span class="col-type">{$t('pens.type-column')}</span>
+    <span class="col-color">{$t('pens.color-column')}</span>
+    <span class="col-size">{$t('pens.size-column')}</span>
     <span class="col-remove"></span>
   </div>
   {#each $preferences.pens as pen (pen.id)}
@@ -51,15 +56,19 @@
           class:on={$preferences.defaultPen === pen.id}
           role="radio"
           aria-checked={$preferences.defaultPen === pen.id}
-          aria-label="Make this the default pen"
-          title="Default pen"
+          aria-label={$t('pens.make-default')}
+          title={$t('pens.default')}
           onclick={() => setPreference('defaultPen', pen.id)}></button>
       </span>
       <span class="col-type">
-        <SelectField value={pen.type} options={PEN_TYPE_OPTIONS} label="Pen type" onchange={(v) => setType(pen, v as PenType)} />
+        <SelectField
+          value={pen.type}
+          options={typeOptions}
+          label={$t('pens.pen-type')}
+          onchange={(v) => setType(pen, v as PenType)} />
       </span>
       <span class="col-color">
-        <ColorField value={pen.color} label="Pen color" onchange={(color) => updatePen(pen.id, { color })} />
+        <ColorField value={pen.color} label={$t('pens.pen-color')} onchange={(color) => updatePen(pen.id, { color })} />
       </span>
       <span class="col-size">
         <NumberField
@@ -68,7 +77,7 @@
           max={40}
           step={0.5}
           precision={1}
-          label="Pen size"
+          label={$t('pens.pen-size')}
           onchange={(size) => updatePen(pen.id, { size })} />
       </span>
       <span class="col-remove">
@@ -76,8 +85,8 @@
           class="remove"
           disabled={$preferences.pens.length === 1}
           onclick={() => removePen(pen.id)}
-          title="Remove this pen"
-          aria-label="Remove this pen">
+          title={$t('pens.remove')}
+          aria-label={$t('pens.remove')}>
           <Icon name="trash" size={13} />
         </button>
       </span>
@@ -85,12 +94,10 @@
   {/each}
   <button class="add" onclick={addPen}>
     <Icon name="plus" size={13} />
-    Add pen
+    {$t('pens.add')}
   </button>
 </div>
-<p class="help">
-  These are the chips in the options bar. The default pen is the one in your hand when the app opens.
-</p>
+<p class="help">{$t('pens.help')}</p>
 
 <style>
   .section {

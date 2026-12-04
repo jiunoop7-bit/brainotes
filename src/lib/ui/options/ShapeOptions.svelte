@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n';
   import Icon from '../Icon.svelte';
   import Slider from '../Slider.svelte';
   import SwatchRow from './SwatchRow.svelte';
@@ -13,7 +14,7 @@
   ];
 </script>
 
-<div class="kinds" role="radiogroup" aria-label="Shape">
+<div class="kinds" role="radiogroup" aria-label={$t('shape.label')}>
   {#each kinds as kind (kind.id)}
     <button
       class="icon-btn"
@@ -34,7 +35,7 @@
   label="Shape color"
   onchange={(c) => setToolOption('shapeColor', c)} />
 <span class="sep"></span>
-<span class="label">size</span>
+<span class="label">{$t('options.size-label')}</span>
 <div class="size">
   <Slider
     value={$toolOptions.shapeSize}

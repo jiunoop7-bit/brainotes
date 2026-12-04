@@ -1,6 +1,7 @@
 import { pickFiles } from './images';
 import { addNotebook, uniqueName } from './library';
 import { addToast, dismissToast } from '$lib/stores/app';
+import { tNow } from '$lib/i18n';
 
 export function isNotebookFile(file: File): boolean {
   return file.name.toLowerCase().endsWith('.brainotes');
@@ -13,7 +14,7 @@ function pause(): Promise<void> {
 // every file becomes a new notebook next to the others, then it opens
 export async function importNotebookFiles(files: File[]) {
   for (const file of files) {
-    const toast = addToast(`Opening ${file.name}...`, 'info', 0);
+    const toast = addToast(tNow('toast.notebook.opening', { name: file.name }), 'info', 0);
     try {
       const { readNotebookFile, withFreshIds } = await import('$lib/storage/file');
       const fresh = withFreshIds(await readNotebookFile(file, pause));
@@ -23,7 +24,13 @@ export async function importNotebookFiles(files: File[]) {
       console.warn(err);
       // a file from a newer version says so, see FileFormatError
       const newer = (err as { newer?: boolean } | null)?.newer === true;
-      addToast(newer ? `${file.name} needs a newer braiNOTES` : `${file.name} is not a notebook braiNOTES can read`, 'warning', 5000);
+      addToast(
+    newer
+      ? tNow('toast.notebook.needs-newer', { name: file.name })
+      : tNow('toast.notebook.unreadable', { name: file.name }),
+    'warning',
+    5000
+  );
     } finally {
       dismissToast(toast);
     }

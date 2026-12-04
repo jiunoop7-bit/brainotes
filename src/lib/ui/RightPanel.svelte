@@ -6,16 +6,18 @@
   import { actions } from '$lib/editor/actions';
   import { closeReference, showReference } from '$lib/editor/references';
   import { activeReference, references } from '$lib/stores/reference';
+  import { t } from '$lib/i18n';
 
+  // a pdf name is data, never translated: it stays a literal label
   const tabs = $derived(
     $references.length > 0
       ? $references.map((r) => ({ id: r.id, label: r.name.replace(/\.pdf$/i, ''), title: r.name }))
-      : [{ id: 'reference', label: 'Reference' }]
+      : [{ id: 'reference', labelKey: 'right.reference' }]
   );
   const shown = $derived($references.find((r) => r.id === $activeReference) ?? null);
 </script>
 
-<section class="panel" aria-label="Reference">
+<section class="panel" aria-label={$t('right.reference')}>
   <PanelTabs
     {tabs}
     active={shown?.id ?? 'reference'}
@@ -25,8 +27,8 @@
       <button
         class="head-btn"
         onclick={() => actions.openReference()}
-        title="Open a PDF or an image to read on the side"
-        aria-label="Open a reference">
+        title={$t('right.open-hint')}
+        aria-label={$t('right.open-reference')}>
         <Icon name="plus" size={14} />
       </button>
     {/snippet}
@@ -44,11 +46,11 @@
     {:else}
       <div class="empty">
         <Icon name="pdf" size={26} />
-        <p class="empty-title">Nothing open on the side</p>
-        <p class="empty-text">drop a pdf here to read it next to your notes</p>
+        <p class="empty-title">{$t('right.nothing-open')}</p>
+        <p class="empty-text">{$t('right.drop-hint')}</p>
         <button class="empty-btn" onclick={() => actions.openReference()}>
           <Icon name="import" size={13} />
-          Open a PDF
+          {$t('options.open-pdf-button')}
         </button>
       </div>
     {/if}

@@ -6,51 +6,60 @@
   import { PAPER_COLORS, spacingFor } from '$lib/editor/paper';
   import { addToast, paperColor, paperStyle, type MenuItem } from '$lib/stores/app';
   import { preferences, type PaperColor } from '$lib/stores/preferences';
+  import { t, tNow } from '$lib/i18n';
+  import type { Key } from '$lib/i18n/en';
 
   function makeDefault() {
     const style = $paperStyle;
     const color = $paperColor;
     preferences.update((p) => ({ ...p, paper: { ...p.paper, style, color, spacing: spacingFor(p.paper, style) } }));
-    addToast(`New notebooks start on ${PAPER_COLORS[color].label.toLowerCase()} ${style} paper`, 'success');
+    // the colour and the style are a dictionary entry each, so they are looked
+    // up here and dropped into the sentence as data
+    addToast(
+      tNow('paper.new-start', {
+        color: tNow(PAPER_COLORS[color].labelKey as Key),
+        style: tNow(PAPER_STYLES.find((s) => s.id === style)?.labelKey ?? 'paper.blank')
+      }),
+      'success'
+    );
   }
 
   const items = $derived<MenuItem[]>([
     ...(Object.keys(PAPER_COLORS) as PaperColor[]).map((color) => ({
-      label: PAPER_COLORS[color].label,
+      labelKey: PAPER_COLORS[color].labelKey,
       checked: $paperColor === color,
       action: () => actions.setPaperColor(color)
     })),
-    { separator: true, label: '' },
+    { separator: true },
     {
-      label: 'Make default paper',
+      labelKey: 'paper.make-default',
       checked: $preferences.paper.style === $paperStyle && $preferences.paper.color === $paperColor,
       action: makeDefault
     }
   ]);
 </script>
 
-<div class="paper" role="radiogroup" aria-label="Paper">
+<div class="paper" role="radiogroup" aria-label={$t('paper.paper')}>
   {#each PAPER_STYLES as style (style.id)}
     <button
       class="icon-btn"
       class:active={$paperStyle === style.id}
       role="radio"
       aria-checked={$paperStyle === style.id}
-      title="{style.label} paper"
-      aria-label="{style.label} paper"
+      title={$t('paper.style-name', { name: $t(style.labelKey) })}
+      aria-label={$t('paper.style-name', { name: $t(style.labelKey) })}
       onclick={() => actions.setPaperStyle(style.id)}>
       <Icon name={style.id} size={14} />
     </button>
   {/each}
   <Menu {items}>
     {#snippet trigger({ toggle })}
-      <button class="icon-btn narrow" onclick={toggle} title="Paper options" aria-label="Paper options">
+      <button class="icon-btn narrow" onclick={toggle} title={$t('paper.options')} aria-label={$t('paper.options')}>
         <Icon name="chevronDown" size={12} />
       </button>
     {/snippet}
   </Menu>
 </div>
-
 <style>
   .paper {
     display: flex;

@@ -10,6 +10,7 @@ import { readPdf, type PageSize, type PdfFile } from '$lib/pdf/pdf';
 import { putAsset, type AssetRecord } from '$lib/storage/db';
 import { addToast, dialog, dismissToast, updateToast } from '$lib/stores/app';
 import { preferences } from '$lib/stores/preferences';
+import { tNow } from '$lib/i18n';
 
 export type PdfTarget = 'new' | 'append';
 
@@ -28,7 +29,7 @@ export async function readFile(file: File): Promise<PdfFile | null> {
   let total = 0;
   let done = 0;
   const timer = setTimeout(() => {
-    toast = addToast(`Reading ${file.name}...`, 'info', 0);
+    toast = addToast(tNow('toast.pdf.reading', { name: file.name }), 'info', 0);
     if (total > 0) updateToast(toast, `Reading ${file.name}: ${done} of ${total} pages`);
   }, SLOW);
   try {
@@ -39,7 +40,13 @@ export async function readFile(file: File): Promise<PdfFile | null> {
     });
   } catch (err) {
     const locked = err instanceof Error && err.name === 'PasswordException';
-    addToast(locked ? `${file.name} is locked with a password` : `${file.name} could not be read as a pdf`, 'warning', 5000);
+    addToast(
+    locked
+      ? tNow('toast.pdf.locked', { name: file.name })
+      : tNow('toast.pdf.unreadable', { name: file.name }),
+    'warning',
+    5000
+  );
     return null;
   } finally {
     clearTimeout(timer);
@@ -99,7 +106,7 @@ export async function writeOn(files: File[], layout: PdfLayout, target: PdfTarge
         await putAsset(pdfAsset(file, pdf, doc.notebook.id));
       } catch (err) {
         console.error(err);
-        addToast(`${file.name} could not be stored in the browser`, 'error', 5000);
+        addToast(tNow('toast.file.store-failed', { name: file.name }), 'error', 5000);
         continue;
       }
       if (openDoc() !== doc) return;

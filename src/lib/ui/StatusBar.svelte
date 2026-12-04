@@ -12,6 +12,8 @@
     saveState,
     zoomPercent
   } from '$lib/stores/app';
+  import { t } from '$lib/i18n';
+  import type { Key } from '$lib/i18n/en';
 
   const statusColors: Record<string, string> = {
     saved: 'var(--text-muted)',
@@ -19,19 +21,19 @@
     failed: 'var(--error)'
   };
 
-  const statusWords: Record<string, string> = {
-    saved: 'Ready',
-    saving: 'Saving...',
-    failed: 'Not saved'
+  const statusKeys: Record<string, Key> = {
+    saved: 'status.ready',
+    saving: 'status.saving',
+    failed: 'status.not-saved'
   };
 
-  const inputWords: Record<string, string> = {
-    pen: 'pen',
-    mouse: 'mouse',
-    touch: 'touch'
+  const inputKeys: Record<string, Key> = {
+    pen: 'status.device.pen',
+    mouse: 'status.device.mouse',
+    touch: 'status.device.touch'
   };
 
-  const pageWord = $derived($notebookKind === 'board' ? 'board' : 'page');
+  const pageWord = $derived($notebookKind === 'board' ? $t('word.board') : $t('word.page'));
 
   const bridgeColors: Record<string, string> = {
     off: 'var(--text-muted)',
@@ -40,21 +42,22 @@
   };
 
   // what the bridge segment says: the last command while connected,
-  // otherwise where the connection stands
+  // otherwise where the connection stands. The last command is text the bridge
+  // itself sent, so it is shown as it is and never translated.
   const bridgeText = $derived(
     $bridge.state === 'connected'
-      ? ($bridge.lastAction ?? 'connected')
+      ? ($bridge.lastAction ?? $t('status.bridge.connected'))
       : $bridge.state === 'connecting'
-        ? `waiting for brainbridge on port ${$bridge.port}`
-        : 'another tab has it'
+        ? $t('status.bridge.waiting', { port: $bridge.port })
+        : $t('status.bridge.taken')
   );
 
   const bridgeTitle = $derived(
     $bridge.state === 'connected'
-      ? `Connected to brainbridge on port ${$bridge.port}. Click to switch the bridge off`
+      ? $t('status.bridge.connected-hint', { port: $bridge.port })
       : $bridge.state === 'connecting'
-        ? `brainbridge is not running on port ${$bridge.port}. It starts with the MCP client it is added to, or run brainbridge in a terminal. If the browser asks whether this site may connect to apps on this device, allow it. Click to switch the bridge off`
-        : 'Another tab took over the bridge, Bridge: connect in the palette takes it back. Click to switch it off'
+        ? $t('status.bridge.connecting-hint', { port: $bridge.port })
+        : $t('status.bridge.taken-hint')
   );
 </script>
 
@@ -65,21 +68,24 @@
         class="dot"
         class:pulse={$saveState === 'saving'}
         style="background: {statusColors[$saveState]}"></span>
-      {statusWords[$saveState]}
+      {$t(statusKeys[$saveState] ?? 'status.ready')}
     </span>
     {#if $notebookOpen}
       <span class="sep"></span>
-      <span class="status-item pages">{pageWord} {$pageIndex + 1} of {$pageCount}</span>
+      <span class="status-item pages">{$t('status.page-of', { kind: pageWord, number: $pageIndex + 1, total: $pageCount })}</span>
       <span class="sep"></span>
-      <span class="status-item" title="What drew last: a pen, a mouse or a finger">{inputWords[$inputType]}</span>
+      <span class="status-item" title={$t('status.device-hint')}>{$t(inputKeys[$inputType] ?? 'status.device.pen')}</span>
     {/if}
   </div>
 
   <div class="right">
     {#if $notebookOpen}
-      <span class="status-item">{$itemCount} {$itemCount === 1 ? 'item' : 'items'}</span>
+      <span class="status-item">
+        {$itemCount}
+        {$t($itemCount === 1 ? 'status.items.one' : 'status.items.other')}
+      </span>
       <span class="sep"></span>
-      <button class="status-item toggle" onclick={() => actions.zoomReset()} title="Fit the page width (Ctrl+0)">
+      <button class="status-item toggle" onclick={() => actions.zoomReset()} title={$t('status.fit-hint')}>
         {$zoomPercent}%
       </button>
       <span class="sep"></span>
@@ -90,13 +96,13 @@
           class="dot"
           class:pulse={$bridge.state === 'connecting'}
           style="background: {bridgeColors[$bridge.state]}"></span>
-        Bridge
+        {$t('status.bridge.label')}
         <span class="action">{bridgeText}</span>
       </button>
       <span class="sep"></span>
     {/if}
     <span class="status-item credit">
-      made with <span class="heart">&hearts;</span> by
+      {$t('status.made-with')}
       <a href="https://swimmingbrain.dev" target="_blank" rel="noopener">Braian Plaku</a>
     </span>
   </div>
@@ -182,10 +188,6 @@
     color: var(--accent-hover);
   }
 
-  .heart {
-    color: var(--error);
-    font-size: 11px;
-  }
 
   @media (max-width: 900px) {
     .credit {

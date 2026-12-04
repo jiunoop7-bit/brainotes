@@ -1,5 +1,6 @@
 <script lang="ts">
   import Icon from './Icon.svelte';
+  import { t } from '$lib/i18n';
   import { actions } from '$lib/editor/actions';
   import { warmPdf } from '$lib/pdf/pdf';
 
@@ -58,7 +59,7 @@
     <div class="drop-card">
       <Icon name={overReference ? 'pdf' : 'import'} size={28} />
       <span class="drop-title">{overReference ? 'Drop to read it on the side' : 'Drop to import'}</span>
-      <span class="drop-hint">pdfs, images, .brainotes files</span>
+      <span class="drop-hint">{$t('drop.accept')}</span>
     </div>
   </div>
 {/if}

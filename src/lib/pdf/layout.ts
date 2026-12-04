@@ -2,10 +2,11 @@ import type { PdfLayout } from '$lib/stores/preferences';
 
 export type { PdfLayout };
 
-export const PDF_LAYOUTS: { id: PdfLayout; label: string }[] = [
-  { id: 'full', label: 'Full page' },
-  { id: 'below', label: 'Notes below' },
-  { id: 'beside', label: 'Notes beside' }
+// labels are dictionary keys, resolved where they are shown
+export const PDF_LAYOUTS: { id: PdfLayout; labelKey: string }[] = [
+  { id: 'full', labelKey: 'pdf-layout.full' },
+  { id: 'below', labelKey: 'pdf-layout.below' },
+  { id: 'beside', labelKey: 'pdf-layout.beside' }
 ];
 
 // a page made from a pdf page: its size and where the pdf page sits, in points

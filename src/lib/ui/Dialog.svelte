@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { t } from '$lib/i18n';
 
   let {
     title,
@@ -74,7 +75,7 @@
     onclick={(e) => e.stopPropagation()}>
     <div class="dialog-head">
       <h2 class="dialog-title">{title}</h2>
-      <button class="dialog-close" onclick={onclose} aria-label="Close">&#xd7;</button>
+      <button class="dialog-close" onclick={onclose} aria-label={$t('a11y.close')}>&#xd7;</button>
     </div>
     {#if description}
       <p class="dialog-desc">{description}</p>

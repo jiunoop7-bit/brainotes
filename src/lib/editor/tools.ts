@@ -2,7 +2,9 @@ export type ToolId = 'select' | 'pen' | 'highlighter' | 'eraser' | 'shape' | 'te
 
 export interface Tool {
   id: ToolId;
-  label: string;
+  // a key into the i18n dictionary; the name itself is resolved where it is
+  // shown, so switching language updates it without rebuilding this list
+  labelKey: string;
   shortcut: string;
   // css cursor the canvas shows while the tool is active
   cursor: string;
@@ -12,16 +14,16 @@ export interface Tool {
 
 // the order of the rail, the tools you write with sit at the top
 export const tools: Tool[] = [
-  { id: 'select', label: 'Lasso select', shortcut: 'V', cursor: 'default', icon: 'lasso' },
-  { id: 'pen', label: 'Pen', shortcut: 'P', cursor: 'crosshair', icon: 'pen' },
-  { id: 'highlighter', label: 'Highlighter', shortcut: 'H', cursor: 'crosshair', icon: 'highlighter' },
-  { id: 'eraser', label: 'Eraser', shortcut: 'E', cursor: 'cell', icon: 'eraser' },
-  { id: 'shape', label: 'Shape', shortcut: 'S', cursor: 'crosshair', icon: 'shape' },
-  { id: 'text', label: 'Text', shortcut: 'T', cursor: 'text', icon: 'text' },
-  { id: 'image', label: 'Image', shortcut: 'I', cursor: 'copy', icon: 'image' },
-  { id: 'snip', label: 'Snip', shortcut: 'X', cursor: 'crosshair', icon: 'snip' },
-  { id: 'laser', label: 'Laser', shortcut: 'L', cursor: 'crosshair', icon: 'laser' },
-  { id: 'hand', label: 'Hand', shortcut: 'G', cursor: 'grab', icon: 'hand' }
+  { id: 'select', labelKey: 'tool.select', shortcut: 'V', cursor: 'default', icon: 'lasso' },
+  { id: 'pen', labelKey: 'tool.pen', shortcut: 'P', cursor: 'crosshair', icon: 'pen' },
+  { id: 'highlighter', labelKey: 'tool.highlighter', shortcut: 'H', cursor: 'crosshair', icon: 'highlighter' },
+  { id: 'eraser', labelKey: 'tool.eraser', shortcut: 'E', cursor: 'cell', icon: 'eraser' },
+  { id: 'shape', labelKey: 'tool.shape', shortcut: 'S', cursor: 'crosshair', icon: 'shape' },
+  { id: 'text', labelKey: 'tool.text', shortcut: 'T', cursor: 'text', icon: 'text' },
+  { id: 'image', labelKey: 'tool.image', shortcut: 'I', cursor: 'copy', icon: 'image' },
+  { id: 'snip', labelKey: 'tool.snip', shortcut: 'X', cursor: 'crosshair', icon: 'snip' },
+  { id: 'laser', labelKey: 'tool.laser', shortcut: 'L', cursor: 'crosshair', icon: 'laser' },
+  { id: 'hand', labelKey: 'tool.hand', shortcut: 'G', cursor: 'grab', icon: 'hand' }
 ];
 
 export function toolById(id: ToolId): Tool {

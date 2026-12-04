@@ -6,33 +6,34 @@
   import NotebooksPanel from './NotebooksPanel.svelte';
   import { actions } from '$lib/editor/actions';
   import { leftPanelTab, library, notebookId, notebookKind, pageCount, type LeftPanelTab, type MenuItem } from '$lib/stores/app';
+  import { t } from '$lib/i18n';
 
   const tabs = $derived([
-    { id: 'pages', label: $notebookKind === 'board' ? 'Boards' : 'Pages', badge: $pageCount },
-    { id: 'notebooks', label: 'Notebooks', badge: $library.length }
+    { id: 'pages', labelKey: $notebookKind === 'board' ? 'left.boards-tab' : 'left.pages-tab', badge: $pageCount },
+    { id: 'notebooks', labelKey: 'left.notebooks-tab', badge: $library.length }
   ]);
 
-  const newItems: MenuItem[] = [
-    { label: 'New notebook', action: () => actions.newNotebook('paper') },
-    { label: 'New whiteboard', action: () => actions.newNotebook('board') }
-  ];
+  const newItems: MenuItem[] = $derived([
+    { labelKey: 'left.new-notebook', action: () => actions.newNotebook('paper') },
+    { labelKey: 'left.new-whiteboard', action: () => actions.newNotebook('board') }
+  ]);
 </script>
 
-<section class="panel" aria-label="Pages and notebooks">
+<section class="panel" aria-label={$t('left.pages-and-notebooks')}>
   <PanelTabs {tabs} active={$leftPanelTab} onchange={(id) => leftPanelTab.set(id as LeftPanelTab)}>
     {#snippet right()}
       {#if $leftPanelTab === 'pages'}
         <button
           class="head-btn"
           onclick={() => actions.newPage()}
-          title="New {$notebookKind === 'board' ? 'board' : 'page'} (Ctrl+Enter)"
-          aria-label="New page">
+          title={$t('left.new-kind-hint', { kind: $notebookKind === 'board' ? $t('word.board') : $t('word.page') })}
+          aria-label={$t('left.new-page')}>
           <Icon name="plus" size={14} />
         </button>
       {:else}
         <Menu items={newItems}>
           {#snippet trigger({ toggle })}
-            <button class="head-btn" onclick={toggle} title="New notebook or whiteboard" aria-label="New">
+            <button class="head-btn" onclick={toggle} title={$t('left.new-hint')} aria-label={$t('left.new')}>
               <Icon name="plus" size={14} />
             </button>
           {/snippet}

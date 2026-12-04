@@ -6,6 +6,8 @@
   import { renameNotebook } from '$lib/editor/commands';
   import { presenting, togglePresent } from '$lib/editor/present';
   import { openInTex } from '$lib/bridge/tex';
+  import { t } from '$lib/i18n';
+  import type { Key } from '$lib/i18n/en';
   import {
     commandPaletteOpen,
     dialog,
@@ -23,43 +25,45 @@
     type MenuItem
   } from '$lib/stores/app';
 
-  const saveTitles: Record<string, string> = {
-    saved: 'Saved in this browser',
-    saving: 'Saving...',
-    failed: 'Could not save, the browser storage may be full'
+  const saveKeys: Record<string, Key> = {
+    saved: 'topbar.saved-in-browser',
+    saving: 'status.saving',
+    failed: 'topbar.save-failed'
   };
 
   // a whiteboard calls its pages boards
   const exportItems: MenuItem[] = $derived.by(() => {
-    const page = $notebookKind === 'board' ? 'board' : 'page';
+    void $t;
+    const kind = $notebookKind === 'board' ? $t('word.board') : $t('word.page');
+    const vars = { kind };
     return [
-      { label: `PDF, all ${page}s`, action: () => actions.exportNotebook('pdf', 'all') },
-      { label: `PDF, this ${page}`, action: () => actions.exportNotebook('pdf', 'page') },
-      { label: `PNG, this ${page}`, action: () => actions.exportNotebook('png', 'page') },
-      { separator: true, label: '' },
-      { label: '.brainotes file', action: () => actions.exportNotebook('brainotes') }
+      { labelKey: 'export.pdf-all', labelVars: vars, action: () => actions.exportNotebook('pdf', 'all') },
+      { labelKey: 'export.pdf-page', labelVars: vars, action: () => actions.exportNotebook('pdf', 'page') },
+      { labelKey: 'export.png-page', labelVars: vars, action: () => actions.exportNotebook('png', 'page') },
+      { separator: true },
+      { labelKey: 'export.file', action: () => actions.exportNotebook('brainotes') }
     ];
   });
 </script>
 
 <div class="topbar">
   <div class="topbar-left">
-    <div class="logo" title="braiNOTES">
+    <div class="logo" title={$t('brand.name')}>
       <span class="logo-icon"><Logo size={20} /></span>
-      <span class="logo-text">braiNOTES</span>
+      <span class="logo-text">{$t('brand.name')}</span>
     </div>
     <span class="separator"></span>
     {#if $notebookOpen}
       <div class="file-info">
-        <button class="filename" onclick={renameNotebook} title="Rename the notebook">{$notebookName}</button>
+        <button class="filename" onclick={renameNotebook} title={$t('topbar.rename')}>{$notebookName}</button>
         <span
           class="save-dot"
           class:saving={$saveState === 'saving'}
           class:failed={$saveState === 'failed'}
-          title={saveTitles[$saveState]}></span>
+          title={$t(saveKeys[$saveState] ?? 'status.saved')}></span>
       </div>
     {:else if !$starting}
-      <span class="filename muted">No notebook</span>
+      <span class="filename muted">{$t('topbar.no-notebook')}</span>
     {/if}
   </div>
 
@@ -68,9 +72,9 @@
       <button
         class="tool-btn"
         class:active={$workspace === ws.id}
-        title="{ws.label} ({ws.shortcut})"
+        title={$t('topbar.workspace-hint', { name: $t(ws.labelKey as Key), shortcut: ws.shortcut })}
         onclick={() => setWorkspace(ws.id)}>
-        {ws.label}
+        {$t(ws.labelKey as Key)}
       </button>
     {/each}
   </div>
@@ -81,18 +85,18 @@
       class="action-btn"
       onclick={() => showLeftTab('notebooks')}
       disabled={!$notebookOpen}
-      title="Your notebooks in this browser">
+      title={$t('topbar.library-hint')}>
       <Icon name="library" size={14} />
-      <span>Library</span>
+      <span>{$t('topbar.library')}</span>
     </button>
-    <button class="action-btn" onclick={() => actions.importFiles()} title="Import a PDF or images (Ctrl+O)">
+    <button class="action-btn" onclick={() => actions.importFiles()} title={$t('topbar.import-hint')}>
       <Icon name="import" size={14} />
-      <span>Import</span>
+      <span>{$t('topbar.import')}</span>
     </button>
     {#if $notebookOpen && $notebookTex}
-      <button class="action-btn" onclick={openInTex} title="Open {$notebookTex} in TeXbrain">
+      <button class="action-btn" onclick={openInTex} title={$t('topbar.texbrain-hint', { file: $notebookTex })}>
         <Icon name="tex" size={14} />
-        <span>TeXbrain</span>
+        <span>{$t('topbar.texbrain')}</span>
       </button>
     {/if}
     <span class="separator"></span>
@@ -100,39 +104,39 @@
       class="action-btn icon-only"
       onclick={() => actions.undo()}
       disabled={!$history.canUndo}
-      title="Undo (Ctrl+Z)"
-      aria-label="Undo">
+      title={$t('topbar.undo-hint')}
+      aria-label={$t('topbar.undo')}>
       <Icon name="undo" size={14} />
     </button>
     <button
       class="action-btn icon-only"
       onclick={() => actions.redo()}
       disabled={!$history.canRedo}
-      title="Redo (Ctrl+Shift+Z)"
-      aria-label="Redo">
+      title={$t('topbar.redo-hint')}
+      aria-label={$t('topbar.redo')}>
       <Icon name="redo" size={14} />
     </button>
     <span class="separator"></span>
     <button
       class="action-btn icon-only"
       onclick={() => commandPaletteOpen.set(true)}
-      title="Command palette (Ctrl+K)"
-      aria-label="Command palette">
+      title={$t('topbar.palette-hint')}
+      aria-label={$t('topbar.palette')}>
       <Icon name="command" size={14} />
     </button>
     <button
       class="action-btn icon-only"
       onclick={() => dialog.set({ kind: 'preferences' })}
-      title="Preferences (Ctrl+,)"
-      aria-label="Preferences">
+      title={$t('topbar.preferences-hint')}
+      aria-label={$t('topbar.preferences')}>
       <Icon name="gear" size={14} />
     </button>
     <button
       class="action-btn icon-only"
       class:on={$presenting}
       onclick={togglePresent}
-      title="Present in fullscreen (Ctrl+Shift+F)"
-      aria-label="Present">
+      title={$t('topbar.present-hint')}
+      aria-label={$t('topbar.present')}>
       <Icon name="fullscreen" size={14} />
     </button>
     <a
@@ -140,15 +144,15 @@
       href="https://github.com/swimmingbrain/brainotes"
       target="_blank"
       rel="noopener"
-      title="GitHub"
-      aria-label="GitHub">
+      title={$t('topbar.github')}
+      aria-label={$t('topbar.github')}>
       <Icon name="github" size={14} />
     </a>
     <Menu items={exportItems}>
       {#snippet trigger({ toggle })}
-        <button class="action-btn accent" onclick={toggle} disabled={!$notebookOpen} title="Export the notebook">
+        <button class="action-btn accent" onclick={toggle} disabled={!$notebookOpen} title={$t('topbar.export-hint')}>
           <Icon name="export" size={14} />
-          <span>Export</span>
+          <span>{$t('topbar.export')}</span>
         </button>
       {/snippet}
     </Menu>

@@ -3,10 +3,10 @@
 </script>
 
 <svelte:head>
-  <title>Terms of Service | braiNOTES</title>
+  <title>服务条款 | LING Note</title>
   <meta name="description" content="braiNOTES terms of service. What you can expect from us and what we ask of you." />
   <link rel="canonical" href="https://notes.swimmingbrain.dev/terms" />
-  <meta property="og:title" content="Terms of Service | braiNOTES" />
+  <meta property="og:title" content="服务条款 | LING Note" />
   <meta property="og:url" content="https://notes.swimmingbrain.dev/terms" />
 </svelte:head>
 
@@ -15,7 +15,7 @@
     <div class="nav-inner">
       <a href="/" class="logo" data-sveltekit-reload>
         <span class="logo-mark"><Logo size={24} /></span>
-        <span class="logo-name">braiNOTES</span>
+        <span class="logo-name">LING Note</span>
       </a>
     </div>
   </nav>
@@ -84,7 +84,7 @@
   </div>
 
   <footer class="footer">
-    <a href="/" data-sveltekit-reload>&larr; Back to braiNOTES</a>
+    <a href="/" data-sveltekit-reload>&larr; 返回 LING Note</a>
   </footer>
 </div>
 
