@@ -130,6 +130,7 @@
   }
 
   .welcome-btn.primary {
+    --focus-ring: #4a3426;
     background: var(--accent);
     color: #111;
   }
@@ -224,6 +225,6 @@
   }
 
   .welcome-links a:hover {
-    color: var(--accent);
+    color: var(--accent-ink);
   }
 </style>

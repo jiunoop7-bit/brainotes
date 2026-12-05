@@ -9,14 +9,14 @@
   import ZoomControls from './options/ZoomControls.svelte';
   import { actions } from '$lib/editor/actions';
   import { toolById } from '$lib/editor/tools';
-  import { activeTool, updatePanels } from '$lib/stores/app';
+  import { activeTool, showRightPanel } from '$lib/stores/app';
   import { t } from '$lib/i18n';
   import type { Key } from '$lib/i18n/en';
 
   const tool = $derived(toolById($activeTool));
 
   function openReference() {
-    updatePanels((p) => ({ ...p, rightOpen: true }));
+    showRightPanel();
     actions.openReference();
   }
 </script>

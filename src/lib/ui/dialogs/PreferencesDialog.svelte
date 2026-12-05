@@ -87,7 +87,8 @@
 
   .category.active {
     background: var(--accent-dim);
-    color: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: inset 2px 0 var(--accent-ink);
   }
 
   .page {
@@ -110,6 +111,7 @@
   }
 
   .dialog-btn.primary {
+    --focus-ring: #4a3426;
     background: var(--accent);
     border-color: var(--accent);
     color: #111;

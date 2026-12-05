@@ -72,6 +72,7 @@
       <button
         class="tool-btn"
         class:active={$workspace === ws.id}
+        aria-pressed={$workspace === ws.id}
         title={$t('topbar.workspace-hint', { name: $t(ws.labelKey as Key), shortcut: ws.shortcut })}
         onclick={() => setWorkspace(ws.id)}>
         {$t(ws.labelKey as Key)}
@@ -270,7 +271,8 @@
 
   .tool-btn.active {
     background: var(--accent-dim);
-    color: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: inset 0 -2px var(--accent-ink);
   }
 
   .topbar-actions {
@@ -305,10 +307,12 @@
 
   .action-btn.on {
     background: var(--accent-dim);
-    color: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: inset 0 -2px var(--accent-ink);
   }
 
   .action-btn.accent {
+    --focus-ring: #4a3426;
     background: var(--accent);
     color: #111;
   }

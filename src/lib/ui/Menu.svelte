@@ -323,6 +323,10 @@
     color: var(--text-primary);
   }
 
+  .menu-item.active:not(:disabled) {
+    box-shadow: inset 2px 0 var(--accent-ink);
+  }
+
   .menu-item:disabled {
     opacity: 0.35;
     cursor: default;
@@ -337,7 +341,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--accent);
+    color: var(--accent-ink);
     flex-shrink: 0;
   }
 

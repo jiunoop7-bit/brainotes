@@ -41,7 +41,7 @@
 
   .switch.on {
     background: var(--accent-dim);
-    border-color: var(--accent);
+    border-color: var(--accent-ink);
   }
 
   .switch:disabled {
@@ -57,7 +57,7 @@
   }
 
   .switch.on .knob {
-    background: var(--accent);
+    background: var(--accent-ink);
     transform: translateX(12px);
   }
 </style>

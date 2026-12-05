@@ -77,7 +77,7 @@
   }
 
   .row.open {
-    border-left-color: var(--accent);
+    border-left-color: var(--accent-ink);
     background: var(--accent-dim);
   }
 
@@ -97,7 +97,7 @@
   }
 
   .row.open .main {
-    color: var(--accent);
+    color: var(--accent-ink);
   }
 
   .text {

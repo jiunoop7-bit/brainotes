@@ -79,6 +79,7 @@
   }
 
   .dialog-btn.primary {
+    --focus-ring: #4a3426;
     background: var(--accent);
     border-color: var(--accent);
     color: #111;

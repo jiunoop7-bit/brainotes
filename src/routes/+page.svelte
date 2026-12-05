@@ -7,6 +7,7 @@
   import CanvasArea from '$lib/ui/CanvasArea.svelte';
   import RightPanel from '$lib/ui/RightPanel.svelte';
   import Resizer from '$lib/ui/Resizer.svelte';
+  import Icon from '$lib/ui/Icon.svelte';
   import StatusBar from '$lib/ui/StatusBar.svelte';
   import Welcome from '$lib/ui/Welcome.svelte';
   import CommandPalette from '$lib/ui/CommandPalette.svelte';
@@ -22,7 +23,10 @@
   import { startLibrary } from '$lib/editor/library';
   import { installBridge } from '$lib/bridge/connection';
   import { watchFullscreen } from '$lib/editor/present';
-  import { MIN_LEFT, MIN_RIGHT, notebookName, notebookOpen, panels, starting, updatePanels } from '$lib/stores/app';
+  import {
+    compactPanels, MIN_LEFT, MIN_RIGHT, notebookName, notebookOpen, panels, starting,
+    toggleLeftPanel, toggleRightPanel, updatePanels
+  } from '$lib/stores/app';
   import { preferences } from '$lib/stores/preferences';
   import { t, tNow } from '$lib/i18n';
 
@@ -30,8 +34,10 @@
   const SPLITTER = 3;
   // the canvas is what this is all for, the panels give way before it does
   const MIN_CANVAS = 280;
+  const MIN_DOCKED_WIDTH = RAIL + 2 * SPLITTER + MIN_LEFT + MIN_RIGHT + MIN_CANVAS;
 
   let mainWidth = $state(1200);
+  $effect(() => compactPanels.set(mainWidth < MIN_DOCKED_WIDTH));
 
   // rebuilt on a language switch, the labels are made when the list is made
   const commands = $derived.by(() => {
@@ -67,6 +73,13 @@
     if (free > 0) updatePanels((p) => ({ ...p, rightShare: next / free }));
   }
 
+  function dismissDrawer() {
+    const left = $panels.leftOpen;
+    if (left) toggleLeftPanel();
+    else toggleRightPanel();
+    document.getElementById(left ? 'left-panel-toggle' : 'right-panel-toggle')?.focus();
+  }
+
   onMount(() => {
     const removeShortcuts = installShortcuts();
     const removeFullscreen = watchFullscreen();
@@ -91,14 +104,19 @@
 
   {#if $notebookOpen}
     <OptionsBar />
-    <main class="main-area" bind:clientWidth={mainWidth}>
+    <main class="main-area" class:compact={$compactPanels} bind:clientWidth={mainWidth}>
       <ToolRail />
 
+      {#if $compactPanels && ($panels.leftOpen || $panels.rightOpen)}
+        <button class="drawer-backdrop" type="button" tabindex="-1" aria-label={$t('a11y.close')} onclick={dismissDrawer}></button>
+      {/if}
+
       {#if $panels.leftOpen}
-        <div class="side" style="width: {leftWidth}px">
+        <div class="side left" id="left-panel" style:width={$compactPanels ? null : `${leftWidth}px`}>
+          {#if $compactPanels}{@render drawerClose()}{/if}
           <LeftPanel />
         </div>
-        <Resizer onresize={resizeLeft} />
+        {#if !$compactPanels}<Resizer onresize={resizeLeft} />{/if}
       {/if}
 
       <div class="canvas">
@@ -106,8 +124,9 @@
       </div>
 
       {#if $panels.rightOpen}
-        <Resizer onresize={resizeRight} />
-        <div class="side" style="width: {rightWidth}px">
+        {#if !$compactPanels}<Resizer onresize={resizeRight} />{/if}
+        <div class="side right" id="right-panel" style:width={$compactPanels ? null : `${rightWidth}px`}>
+          {#if $compactPanels}{@render drawerClose()}{/if}
           <RightPanel />
         </div>
       {/if}
@@ -125,6 +144,13 @@
 <ContextMenu />
 <Dialogs />
 <DropOverlay />
+
+{#snippet drawerClose()}
+  <button class="drawer-close" type="button" onclick={dismissDrawer}>
+    <Icon name="close" size={16} />
+    {$t('a11y.close')}
+  </button>
+{/snippet}
 
 <style>
   .app {
@@ -158,5 +184,56 @@
     flex: 1;
     min-width: 0;
     height: 100%;
+  }
+
+  .main-area.compact {
+    --rail-width: 44px;
+    position: relative;
+  }
+
+  .compact .canvas {
+    isolation: isolate;
+  }
+
+  .drawer-backdrop {
+    position: absolute;
+    inset: 0 0 0 var(--rail-width);
+    background: rgb(0 0 0 / 0.28);
+    z-index: 2;
+  }
+
+  .compact .side {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: min(360px, calc(100% - var(--rail-width) - 28px));
+    z-index: 3;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    background: var(--bg-surface);
+    box-shadow: 0 0 16px rgb(0 0 0 / 0.28);
+  }
+
+  .compact .left {
+    left: var(--rail-width);
+  }
+
+  .compact .right {
+    right: 0;
+  }
+
+  .drawer-close {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    justify-self: end;
+    min-height: 44px;
+    padding: 0 12px;
+    color: var(--text-muted);
+  }
+
+  .drawer-close:hover {
+    background: var(--bg-hover);
   }
 </style>

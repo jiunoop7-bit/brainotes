@@ -167,7 +167,7 @@
     font-family: var(--font-editor);
     font-size: 11.5px;
     line-height: 16px;
-    color: var(--accent);
+    color: var(--accent-ink);
     background: var(--bg-elevated);
     border: 1px solid transparent;
     border-bottom-color: var(--border);

@@ -12,7 +12,6 @@ type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 // one layer at this opacity, so overlapping highlighter marks never get darker
 export const HIGHLIGHTER_ALPHA = 0.5;
 
-const PAGE_BORDER = '#2e2e33';
 export const PDF_WAITING = '#f1f1f3';
 // the edge of a pdf page that shares its page with room for notes
 export const PDF_EDGE = 'rgba(60, 60, 70, 0.18)';
@@ -225,14 +224,15 @@ export function drawSheet(
   h: number,
   s: number,
   viewW: number,
-  viewH: number
+  viewH: number,
+  edgeColor: string
 ) {
   const left = Math.round(x);
   const top = Math.round(y);
   const right = Math.round(x + w);
   const bottom = Math.round(y + h);
   ctx.globalAlpha = 1;
-  ctx.fillStyle = PAGE_BORDER;
+  ctx.fillStyle = edgeColor;
   ctx.fillRect(left - 1, top - 1, right - left + 2, bottom - top + 2);
   ctx.fillStyle = PAPER_COLORS[paper.color].paper;
   ctx.fillRect(left, top, right - left, bottom - top);

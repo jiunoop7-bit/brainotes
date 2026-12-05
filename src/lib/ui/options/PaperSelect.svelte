@@ -88,6 +88,7 @@
 
   .icon-btn.active {
     background: var(--accent-dim);
-    color: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: inset 0 -2px var(--accent-ink);
   }
 </style>

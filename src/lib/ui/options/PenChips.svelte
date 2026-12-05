@@ -54,8 +54,8 @@
 
   .chip.active {
     background: var(--accent-dim);
-    border-color: var(--accent);
-    color: var(--accent);
+    border-color: var(--accent-ink);
+    color: var(--accent-ink);
   }
 
   /* the ring keeps black ink visible on the dark bar */

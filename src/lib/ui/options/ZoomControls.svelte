@@ -51,7 +51,7 @@
     padding: 0 4px;
     font-family: var(--font-editor);
     font-size: 11px;
-    color: var(--accent);
+    color: var(--accent-ink);
     text-align: center;
   }
 

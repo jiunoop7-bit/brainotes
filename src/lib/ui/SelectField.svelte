@@ -37,7 +37,6 @@
     border: 1px solid transparent;
     border-bottom-color: var(--border);
     border-radius: 0;
-    outline: none;
     cursor: pointer;
     appearance: none;
     /* the arrow, drawn in css so no image or icon component is needed here */

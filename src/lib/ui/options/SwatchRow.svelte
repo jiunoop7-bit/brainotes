@@ -61,7 +61,7 @@
   }
 
   .swatch.active {
-    outline: 1px solid var(--accent);
+    outline: 1px solid var(--accent-ink);
     outline-offset: 1px;
   }
 
@@ -70,6 +70,11 @@
     cursor: pointer;
     overflow: hidden;
     background: conic-gradient(#e06c75, #e5c07b, #73c991, #61afef, #c678dd, #e06c75);
+  }
+
+  .custom:has(input:focus-visible) {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
   }
 
   .custom input {

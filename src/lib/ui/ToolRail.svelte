@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tools } from '$lib/editor/tools';
-  import { activeTool, panels, toggleLeftPanel, toggleRightPanel } from '$lib/stores/app';
+  import { activeTool, compactPanels, panels, toggleLeftPanel, toggleRightPanel } from '$lib/stores/app';
   import { preferences } from '$lib/stores/preferences';
   import { t } from '$lib/i18n';
   import type { Key } from '$lib/i18n/en';
@@ -16,7 +16,7 @@
   });
 </script>
 
-<div class="tool-rail" role="toolbar" aria-label={$t('rail.tools')} aria-orientation="vertical">
+<div class="tool-rail" class:compact={$compactPanels} role="toolbar" aria-label={$t('rail.tools')} aria-orientation="vertical">
   <div class="tools">
     {#each shown as tool (tool.id)}
       <button
@@ -33,20 +33,24 @@
 
   <div class="panel-toggles">
     <button
+      id="left-panel-toggle"
       class="tool-btn"
       class:on={$panels.leftOpen}
       title={$t('rail.pages-panel-hint')}
       aria-label={$t('rail.pages-panel')}
-      aria-pressed={$panels.leftOpen}
+      aria-expanded={$panels.leftOpen}
+      aria-controls={$panels.leftOpen ? 'left-panel' : undefined}
       onclick={toggleLeftPanel}>
       <Icon name="panelLeft" size={15} />
     </button>
     <button
+      id="right-panel-toggle"
       class="tool-btn"
       class:on={$panels.rightOpen}
       title={$t('rail.reference-panel-hint')}
       aria-label={$t('rail.reference-panel')}
-      aria-pressed={$panels.rightOpen}
+      aria-expanded={$panels.rightOpen}
+      aria-controls={$panels.rightOpen ? 'right-panel' : undefined}
       onclick={toggleRightPanel}>
       <Icon name="panelRight" size={15} />
     </button>
@@ -55,7 +59,7 @@
 
 <style>
   .tool-rail {
-    width: var(--toolbar-h);
+    width: var(--rail-width, var(--toolbar-h));
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
@@ -105,10 +109,17 @@
 
   .tool-btn.active {
     background: var(--accent-dim);
-    color: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: inset 2px 0 var(--accent-ink);
   }
 
   .tool-btn.on {
-    color: var(--accent);
+    color: var(--accent-ink);
+    box-shadow: inset 2px 0 var(--accent-ink);
+  }
+
+  .compact .panel-toggles .tool-btn {
+    width: 100%;
+    height: 44px;
   }
 </style>

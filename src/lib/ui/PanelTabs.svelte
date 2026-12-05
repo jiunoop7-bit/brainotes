@@ -138,6 +138,7 @@
 
   .panel-tab.active {
     color: var(--text-primary);
+    box-shadow: inset 0 -2px var(--accent-ink);
   }
 
   .tab-close {
@@ -152,7 +153,8 @@
   }
 
   .tab:hover .tab-close,
-  .tab.active .tab-close {
+  .tab.active .tab-close,
+  .tab-close:focus-visible {
     opacity: 1;
   }
 

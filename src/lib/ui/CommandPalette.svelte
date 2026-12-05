@@ -183,6 +183,7 @@
 
   .result-item.selected {
     background: var(--bg-hover);
+    box-shadow: inset 2px 0 var(--accent-ink);
   }
 
   .result-label {

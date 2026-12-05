@@ -136,7 +136,19 @@ function createLayout() {
 
 export const layout = createLayout();
 
-export const panels = derived([layout, workspace], ([$layout, $workspace]) => $layout[$workspace]);
+type PanelSide = 'left' | 'right';
+
+export const compactPanels = writable(false);
+const drawer = writable<PanelSide | null>(null);
+
+export const panels = derived(
+  [layout, workspace, compactPanels, drawer],
+  ([$layout, $workspace, $compact, $drawer]) => {
+    const desktop = $layout[$workspace];
+    if (!$compact) return desktop;
+    return { ...desktop, leftOpen: $drawer === 'left', rightOpen: $drawer === 'right' };
+  }
+);
 
 export function updatePanels(fn: (panels: PanelLayout) => PanelLayout) {
   const ws = get(workspace);
@@ -147,6 +159,7 @@ export function updatePanels(fn: (panels: PanelLayout) => PanelLayout) {
 // always goes back to the panels of that workspace
 export function setWorkspace(ws: Workspace) {
   const fresh = defaultLayout()[ws];
+  if (get(compactPanels)) drawer.set(fresh.leftOpen ? 'left' : fresh.rightOpen ? 'right' : null);
   layout.update((all) => ({
     ...all,
     [ws]: { ...all[ws], leftOpen: fresh.leftOpen, rightOpen: fresh.rightOpen }
@@ -154,17 +167,29 @@ export function setWorkspace(ws: Workspace) {
   workspace.set(ws);
 }
 
+function setPanel(side: PanelSide, open: boolean) {
+  if (get(compactPanels)) {
+    drawer.update((current) => (open ? side : current === side ? null : current));
+  } else {
+    updatePanels((p) => ({ ...p, [side === 'left' ? 'leftOpen' : 'rightOpen']: open }));
+  }
+}
+
 export function toggleLeftPanel() {
-  updatePanels((p) => ({ ...p, leftOpen: !p.leftOpen }));
+  setPanel('left', !get(panels).leftOpen);
 }
 
 export function toggleRightPanel() {
-  updatePanels((p) => ({ ...p, rightOpen: !p.rightOpen }));
+  setPanel('right', !get(panels).rightOpen);
+}
+
+export function showRightPanel() {
+  setPanel('right', true);
 }
 
 export function showLeftTab(tab: LeftPanelTab) {
   leftPanelTab.set(tab);
-  updatePanels((p) => ({ ...p, leftOpen: true }));
+  setPanel('left', true);
 }
 
 export const activeTool = writable<ToolId>('pen');

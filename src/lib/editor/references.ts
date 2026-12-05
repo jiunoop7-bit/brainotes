@@ -9,7 +9,7 @@ import type { ImageSource } from '$lib/engine/types';
 import { layoutOf } from '$lib/pdf/layout';
 import { capScale, openPdf, renderPart, warmPdf, type Part } from '$lib/pdf/pdf';
 import { deleteAsset, getAsset, listAssets, listPages, putAsset } from '$lib/storage/db';
-import { activeTool, addToast, notebookId, panels, setWorkspace, updatePanels, workspace } from '$lib/stores/app';
+import { activeTool, addToast, notebookId, panels, setWorkspace, showRightPanel, workspace } from '$lib/stores/app';
 import { preferences } from '$lib/stores/preferences';
 import { tNow } from '$lib/i18n';
 import {
@@ -31,7 +31,7 @@ const SWEEP_DELAY = 4000;
 export function showReferencePanel(study = false) {
   const p = get(panels);
   if (get(workspace) !== 'study' && (study || (!p.leftOpen && !p.rightOpen))) setWorkspace('study');
-  if (!get(panels).rightOpen) updatePanels((q) => ({ ...q, rightOpen: true }));
+  if (!get(panels).rightOpen) showRightPanel();
 }
 
 function setActive(id: string) {

@@ -115,8 +115,8 @@
 
   .segment.active {
     background: var(--accent-dim);
-    border-color: var(--accent);
-    color: var(--accent);
+    border-color: var(--accent-ink);
+    color: var(--accent-ink);
   }
 
   .chip {

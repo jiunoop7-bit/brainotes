@@ -75,6 +75,6 @@
 
   .scroll:hover .thumb,
   .thumb:global(.dragging) {
-    background: var(--text-muted);
+    background: var(--subtle-detail);
   }
 </style>

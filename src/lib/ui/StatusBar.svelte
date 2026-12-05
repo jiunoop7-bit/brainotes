@@ -16,7 +16,7 @@
   import type { Key } from '$lib/i18n/en';
 
   const statusColors: Record<string, string> = {
-    saved: 'var(--text-muted)',
+    saved: 'var(--subtle-detail)',
     saving: 'var(--accent)',
     failed: 'var(--error)'
   };
@@ -36,7 +36,7 @@
   const pageWord = $derived($notebookKind === 'board' ? $t('word.board') : $t('word.page'));
 
   const bridgeColors: Record<string, string> = {
-    off: 'var(--text-muted)',
+    off: 'var(--subtle-detail)',
     connecting: 'var(--warning)',
     connected: 'var(--success)'
   };
@@ -180,12 +180,13 @@
   }
 
   .credit a {
-    color: var(--accent);
+    color: var(--accent-ink);
     text-decoration: none;
   }
 
   .credit a:hover {
-    color: var(--accent-hover);
+    color: var(--accent-ink);
+    text-decoration: underline;
   }
 
 

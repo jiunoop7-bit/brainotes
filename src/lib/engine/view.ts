@@ -41,7 +41,6 @@ import { PAPER_COLORS } from '$lib/editor/paper';
 import { capScale, MAX_PIXELS, onShot, previewScale, shotsOf, touchShot, want, type Wanted } from '$lib/pdf/pdf';
 import { pickShots, sharp, type Part } from '$lib/pdf/shots';
 
-const BG_DEEP = '#111113';
 // how long the zoom has to rest before the tiles are rendered sharp again
 const ZOOM_SETTLE = 150;
 // time per frame for rendering missing tiles
@@ -183,6 +182,7 @@ export class CanvasView {
   private broken = false;
   private observer: ResizeObserver;
   private dprQuery: MediaQueryList | null = null;
+  private backgroundColors: { surround: string; pageEdge: string } | null = null;
 
   constructor(
     host: HTMLElement,
@@ -289,6 +289,12 @@ export class CanvasView {
 
   requestFrame() {
     if (!this.raf) this.raf = requestAnimationFrame(this.frame);
+  }
+
+  refreshAppearance() {
+    this.backgroundColors = null;
+    this.bgDirty = true;
+    this.requestFrame();
   }
 
   requestLive() {
@@ -947,13 +953,24 @@ export class CanvasView {
       this.wantPdf(this.board, this.board + 1);
       return;
     }
-    ctx.fillStyle = BG_DEEP;
+    if (!this.backgroundColors) {
+      const style = getComputedStyle(this.host);
+      this.backgroundColors = {
+        surround: style.getPropertyValue('--canvas-surround').trim(),
+        pageEdge: style.getPropertyValue('--canvas-page-edge').trim()
+      };
+    }
+    const { surround, pageEdge } = this.backgroundColors;
+    ctx.fillStyle = surround;
     ctx.fillRect(0, 0, w, h);
     const [from, to] = visiblePages(this.rects, this.cam.y, this.cam.y + this.height / this.cam.zoom);
     for (let i = from; i < to; i++) {
       const r = this.rects[i];
       const paper = this.doc.notebook.pages[i].paper;
-      drawSheet(ctx, paper, (r.x - this.cam.x) * s, (r.y - this.cam.y) * s, r.w * s, r.h * s, s, w, h);
+      drawSheet(
+        ctx, paper, (r.x - this.cam.x) * s, (r.y - this.cam.y) * s,
+        r.w * s, r.h * s, s, w, h, pageEdge
+      );
       this.drawPdf(ctx, i);
       this.drawImages(ctx, i);
     }

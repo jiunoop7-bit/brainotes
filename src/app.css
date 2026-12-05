@@ -7,14 +7,19 @@
   --bg-hover: #2a2a2e;
   --border: #2e2e33;
   --border-focus: #d19a66;
+  --canvas-surround: var(--bg-deep);
+  --canvas-page-edge: #2e2e33;
 
   --text-primary: #d4d4d8;
   --text-secondary: #a1a1aa;
-  --text-muted: #85858e;
+  --subtle-detail: #85858e;
+  --text-muted: #a1a1aa;
 
   --accent: #d19a66;
   --accent-hover: #c48b4f;
   --accent-dim: rgba(209, 154, 102, 0.10);
+  --accent-ink: var(--accent);
+  --focus-ring: var(--accent-ink);
   --selection: rgba(209, 154, 102, 0.25);
 
   --success: #73c991;
@@ -55,14 +60,17 @@
   --bg-hover: #F1E6D8;
   --border: #E7DCCE;
   --border-focus: #D19A66;
+  --canvas-page-edge: #F1E6D8;
 
   --text-primary: #4A3426;
   --text-secondary: #6B5545;
-  --text-muted: #A8A8B0;
+  --subtle-detail: #A8A8B0;
+  --text-muted: #6B5545;
 
   --accent: #D19A66;
   --accent-hover: #BD8757;
   --accent-dim: rgba(209, 154, 102, 0.12);
+  --accent-ink: #794626;
   --selection: rgba(209, 154, 102, 0.22);
 
   --success: #397a57;
@@ -110,16 +118,17 @@ html, body {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
+  background: var(--subtle-detail);
 }
 
 a {
-  color: var(--accent);
+  color: var(--accent-ink);
   text-decoration: none;
 }
 
 a:hover {
-  color: var(--accent-hover);
+  color: var(--accent-ink);
+  text-decoration: underline;
 }
 
 button {
@@ -129,6 +138,11 @@ button {
   background: none;
   color: inherit;
   font-size: inherit;
+}
+
+:root :is(button, input, select, textarea, a[href]):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
 }
 
 kbd {

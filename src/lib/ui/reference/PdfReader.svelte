@@ -483,7 +483,7 @@
   }
 
   .hint {
-    color: var(--accent);
+    color: var(--accent-ink);
     font-size: 10.5px;
     margin-right: 6px;
     white-space: nowrap;

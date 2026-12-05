@@ -486,7 +486,11 @@ function paperOnAllPages(index: number) {
   if (ops.length > 0) history.run({ type: 'batch', ops });
 }
 
-preferences.subscribe((p) => (prefs = p));
+preferences.subscribe((p) => {
+  const themeChanged = prefs.theme !== p.theme;
+  prefs = p;
+  if (themeChanged) view?.refreshAppearance();
+});
 
 if (typeof window !== 'undefined') {
   setImageLoader(async (id) => (await storage.getAsset(id))?.blob);

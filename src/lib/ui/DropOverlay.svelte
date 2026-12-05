@@ -84,7 +84,7 @@
     align-items: center;
     gap: 6px;
     padding: 28px 40px;
-    color: var(--accent);
+    color: var(--accent-ink);
     background: var(--bg-surface);
     border: 1px dashed var(--accent);
   }

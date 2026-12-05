@@ -168,12 +168,12 @@
   }
 
   .pick:hover {
-    border-color: var(--accent);
+    border-color: var(--accent-ink);
   }
 
   .pick.on {
-    border-color: var(--accent);
-    background: radial-gradient(circle, var(--accent) 3px, transparent 3.5px);
+    border-color: var(--accent-ink);
+    background: radial-gradient(circle, var(--accent-ink) 3px, transparent 3.5px);
   }
 
   .remove {

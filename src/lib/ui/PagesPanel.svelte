@@ -238,7 +238,7 @@
   }
 
   .page.active canvas {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--accent-ink);
     outline-offset: 2px;
   }
 
@@ -254,7 +254,7 @@
     left: -6px;
     right: -6px;
     height: 2px;
-    background: var(--accent);
+    background: var(--accent-ink);
   }
 
   .page.drop-before::before {
@@ -273,7 +273,7 @@
   }
 
   .page.active .number {
-    color: var(--accent);
+    color: var(--accent-ink);
   }
 
   .add {
@@ -290,7 +290,7 @@
   }
 
   .add:hover {
-    color: var(--accent);
-    border-color: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent-ink);
   }
 </style>
