@@ -76,6 +76,11 @@ export function fitWidthZoom(contentW: number, viewW: number): number {
   return clampZoom((viewW - MARGIN * 2) / contentW);
 }
 
+export function fitPageZoom(pageW: number, pageH: number, viewW: number, viewH: number): number {
+  if (pageW <= 0 || pageH <= 0 || viewW <= 0 || viewH <= 0) return 1;
+  return clampZoom(Math.min((viewW - MARGIN * 2) / pageW, (viewH - MARGIN * 2) / pageH));
+}
+
 // centred while the pages fit, else no further than the margin past their edges
 export function clampCamera(cam: Camera, content: Rect, viewW: number, viewH: number): Camera {
   const m = MARGIN / cam.zoom;
