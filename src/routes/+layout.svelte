@@ -23,7 +23,7 @@
       document.documentElement.dataset.theme = theme;
       document
         .querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-        ?.setAttribute('content', theme === 'light' ? '#f4f0e8' : '#111113');
+        ?.setAttribute('content', theme === 'light' ? '#F8F4EE' : '#111113');
     });
 
     if (!dev && 'serviceWorker' in navigator) {
