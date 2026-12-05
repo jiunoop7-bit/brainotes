@@ -54,3 +54,14 @@ export const locale = derived(preferences, ($prefs) => $prefs.language);
 export { LOCALES, DEFAULT_LOCALE, isLocale, toLocale } from './types';
 export type { Locale, Vars } from './types';
 export type { Key } from './en';
+
+/**
+ * Keep the browser document's declared language in sync with the live locale.
+ * The returned unsubscribe function should be called when the owning component
+ * is destroyed.
+ */
+export function bindDocumentLanguage(documentElement: Pick<HTMLElement, 'lang'>): () => void {
+  return locale.subscribe((language) => {
+    documentElement.lang = language;
+  });
+}
