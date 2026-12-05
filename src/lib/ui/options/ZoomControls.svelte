@@ -12,6 +12,13 @@
   <button class="percent" onclick={() => actions.zoomReset()} title={$t('zoom.fit-hint')}>
     {$zoomPercent}%
   </button>
+  <button
+    class="icon-btn"
+    onclick={() => actions.zoomFitPage()}
+    title={$t('zoom.fit-page-hint')}
+    aria-label={$t('zoom.fit-page')}>
+    <Icon name="fitPage" size={14} />
+  </button>
   <button class="icon-btn" onclick={() => actions.zoomIn()} title={$t('zoom.in-hint')} aria-label={$t('zoom.in')}>
     <Icon name="zoomIn" size={14} />
   </button>

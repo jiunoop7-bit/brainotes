@@ -461,6 +461,8 @@ export const en = {
   'zoom.wheel-in-hint': 'Zoom in (Ctrl+wheel)',
   'zoom.wheel-out-hint': 'Zoom out (Ctrl+wheel)',
   'zoom.fit-hint': 'Fit the page width (Ctrl+0)',
+  'zoom.fit-page': 'Fit page',
+  'zoom.fit-page-hint': 'Fit the whole page in the canvas',
 
   // ── reference readers ────────────────────────────────────────────────────
   'ref.snip-hint': 'drag over a page to snip',
@@ -526,6 +528,7 @@ export const en = {
   'command.zoom-in': 'Zoom in',
   'command.zoom-out': 'Zoom out',
   'command.zoom-reset': 'Fit the page width',
+  'command.zoom-fit-page': 'Fit page',
   'command.toggle-left': 'Toggle the pages panel',
   'command.toggle-right': 'Toggle the reference panel',
   'command.present': 'Present (fullscreen)',

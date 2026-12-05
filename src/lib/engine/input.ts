@@ -330,7 +330,7 @@ export class Input {
     let zoom = g.cam.zoom;
     if (g.dist > 0 && c.dist > 0) {
       zoom = clampZoom((g.cam.zoom * c.dist) / g.dist);
-      this.view.fitted = false;
+      this.view.fitMode = 'none';
     }
     this.view.setCamera({ x: g.wx - c.x / zoom, y: g.wy - c.y / zoom, zoom });
     const now = performance.now();
