@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   clampCamera,
   contentRect,
+  fitPageZoom,
   fitWidthZoom,
   layoutPages,
   MARGIN,
@@ -52,6 +53,23 @@ describe('camera', () => {
   it('fits the page width with a margin on both sides', () => {
     const zoom = fitWidthZoom(595, 1000);
     expect(zoom * 595 + MARGIN * 2).toBeCloseTo(1000);
+  });
+
+  it('fits the whole page inside the view with margins', () => {
+    const zoom = fitPageZoom(595, 842, 1000, 800);
+    expect(zoom * 595 + MARGIN * 2).toBeLessThan(1000);
+    expect(zoom * 842 + MARGIN * 2).toBeCloseTo(800);
+  });
+
+  it('uses the width when the viewport is narrower than the page', () => {
+    const zoom = fitPageZoom(595, 842, 400, 1000);
+    expect(zoom * 595 + MARGIN * 2).toBeCloseTo(400);
+    expect(zoom * 842 + MARGIN * 2).toBeLessThan(1000);
+  });
+
+  it('falls back for empty page or view dimensions', () => {
+    expect(fitPageZoom(0, 842, 1000, 800)).toBe(1);
+    expect(fitPageZoom(595, 842, 0, 800)).toBe(1);
   });
 
   it('snaps the camera onto device pixels', () => {
