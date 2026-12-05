@@ -545,6 +545,7 @@ plugActions({
   zoomIn: () => view?.zoomStep(1),
   zoomOut: () => view?.zoomStep(-1),
   zoomReset: () => view?.zoomReset(),
+  zoomFitPage: () => view?.zoomFitPage(),
   newPage: () => {
     if (!doc || !history) return;
     // after the page on screen, a board gets a fresh board and goes there
