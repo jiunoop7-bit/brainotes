@@ -1,0 +1,660 @@
+{
+  "browser": "isolated headless Chromium, DPR 1",
+  "widths": {
+    "320": {
+      "input": "touch",
+      "closed": {
+        "viewport": 320,
+        "canvas": 276,
+        "left": null,
+        "right": null,
+        "rail": 44,
+        "compact": true
+      },
+      "leftOpen": {
+        "viewport": 320,
+        "canvas": 276,
+        "left": {
+          "width": 248,
+          "position": "absolute"
+        },
+        "right": null,
+        "rail": 44,
+        "compact": true
+      },
+      "rightOpen": {
+        "viewport": 320,
+        "canvas": 276,
+        "left": null,
+        "right": {
+          "width": 248,
+          "position": "absolute"
+        },
+        "rail": 44,
+        "compact": true
+      },
+      "restored": {
+        "viewport": 320,
+        "canvas": 276,
+        "left": null,
+        "right": null,
+        "rail": 44,
+        "compact": true
+      }
+    },
+    "390": {
+      "input": "touch",
+      "closed": {
+        "viewport": 390,
+        "canvas": 346,
+        "left": null,
+        "right": null,
+        "rail": 44,
+        "compact": true
+      },
+      "leftOpen": {
+        "viewport": 390,
+        "canvas": 346,
+        "left": {
+          "width": 318,
+          "position": "absolute"
+        },
+        "right": null,
+        "rail": 44,
+        "compact": true
+      },
+      "rightOpen": {
+        "viewport": 390,
+        "canvas": 346,
+        "left": null,
+        "right": {
+          "width": 318,
+          "position": "absolute"
+        },
+        "rail": 44,
+        "compact": true
+      },
+      "restored": {
+        "viewport": 390,
+        "canvas": 346,
+        "left": null,
+        "right": null,
+        "rail": 44,
+        "compact": true
+      }
+    },
+    "768": {
+      "input": "mouse",
+      "closed": {
+        "viewport": 768,
+        "canvas": 724,
+        "left": null,
+        "right": null,
+        "rail": 44,
+        "compact": true
+      },
+      "leftOpen": {
+        "viewport": 768,
+        "canvas": 724,
+        "left": {
+          "width": 360,
+          "position": "absolute"
+        },
+        "right": null,
+        "rail": 44,
+        "compact": true
+      },
+      "rightOpen": {
+        "viewport": 768,
+        "canvas": 724,
+        "left": null,
+        "right": {
+          "width": 360,
+          "position": "absolute"
+        },
+        "rail": 44,
+        "compact": true
+      },
+      "restored": {
+        "viewport": 768,
+        "canvas": 724,
+        "left": null,
+        "right": null,
+        "rail": 44,
+        "compact": true
+      }
+    },
+    "1440": {
+      "docked": {
+        "viewport": 1440,
+        "canvas": 550,
+        "left": {
+          "width": 220,
+          "position": "static"
+        },
+        "right": {
+          "width": 630,
+          "position": "static"
+        },
+        "rail": 34,
+        "compact": false
+      }
+    }
+  },
+  "themes": {
+    "dark": {
+      "canvas": {
+        "theme": "dark",
+        "surround": [
+          17,
+          17,
+          19
+        ],
+        "edge": [
+          46,
+          46,
+          51
+        ],
+        "sample": [
+          255,
+          255,
+          255
+        ],
+        "pagePixelHash": "49092cade1ad139a1bbb3766b336647524c2c901291b90b7bcacdf692992cac7",
+        "screen": [
+          1183,
+          798
+        ],
+        "page": [
+          23,
+          24,
+          1159,
+          1630
+        ]
+      },
+      "contrast": [
+        {
+          "name": "status small text",
+          "foreground": "rgb(161, 161, 170)",
+          "background": [
+            25,
+            25,
+            28
+          ],
+          "ratio": 6.844,
+          "minimum": 4.5
+        },
+        {
+          "name": "status credit link",
+          "foreground": "rgb(209, 154, 102)",
+          "background": [
+            25,
+            25,
+            28
+          ],
+          "ratio": 7.121,
+          "minimum": 4.5
+        },
+        {
+          "name": "selected workspace label",
+          "foreground": "rgb(209, 154, 102)",
+          "background": [
+            43,
+            38,
+            35
+          ],
+          "ratio": 6.067,
+          "minimum": 4.5
+        },
+        {
+          "name": "workspace selected marker",
+          "foreground": "rgb(209, 154, 102)",
+          "background": [
+            43,
+            38,
+            35
+          ],
+          "ratio": 6.067,
+          "minimum": 3
+        },
+        {
+          "name": "selected tool icon",
+          "foreground": "rgb(209, 154, 102)",
+          "background": [
+            43,
+            38,
+            35
+          ],
+          "ratio": 6.067,
+          "minimum": 3
+        },
+        {
+          "name": "selected tool marker",
+          "foreground": "rgb(209, 154, 102)",
+          "background": [
+            43,
+            38,
+            35
+          ],
+          "ratio": 6.067,
+          "minimum": 3
+        },
+        {
+          "name": "selected page outline",
+          "foreground": "rgb(209, 154, 102)",
+          "background": [
+            33,
+            33,
+            36
+          ],
+          "ratio": 6.519,
+          "minimum": 3
+        },
+        {
+          "name": "selected sidebar tab marker",
+          "foreground": "rgb(209, 154, 102)",
+          "background": [
+            42,
+            42,
+            46
+          ],
+          "ratio": 5.803,
+          "minimum": 3
+        },
+        {
+          "name": "settings description",
+          "foreground": "rgb(161, 161, 170)",
+          "background": [
+            25,
+            25,
+            28
+          ],
+          "ratio": 6.844,
+          "minimum": 4.5
+        },
+        {
+          "name": "settings help",
+          "foreground": "rgb(161, 161, 170)",
+          "background": [
+            25,
+            25,
+            28
+          ],
+          "ratio": 6.844,
+          "minimum": 4.5
+        },
+        {
+          "name": "settings group",
+          "foreground": "rgb(161, 161, 170)",
+          "background": [
+            25,
+            25,
+            28
+          ],
+          "ratio": 6.844,
+          "minimum": 4.5
+        },
+        {
+          "name": "selected settings label",
+          "foreground": "rgb(209, 154, 102)",
+          "background": [
+            36,
+            31,
+            27
+          ],
+          "ratio": 6.636,
+          "minimum": 4.5
+        },
+        {
+          "name": "settings selected marker",
+          "foreground": "rgb(209, 154, 102)",
+          "background": [
+            36,
+            31,
+            27
+          ],
+          "ratio": 6.636,
+          "minimum": 3
+        },
+        {
+          "name": "theme select keyboard focus",
+          "foreground": "rgb(209, 154, 102)",
+          "background": [
+            33,
+            33,
+            36
+          ],
+          "ratio": 6.519,
+          "outline": "solid 2px",
+          "focus": true,
+          "minimum": 3
+        }
+      ]
+    },
+    "light": {
+      "canvas": {
+        "theme": "light",
+        "surround": [
+          248,
+          244,
+          238
+        ],
+        "edge": [
+          241,
+          230,
+          216
+        ],
+        "sample": [
+          255,
+          255,
+          255
+        ],
+        "pagePixelHash": "49092cade1ad139a1bbb3766b336647524c2c901291b90b7bcacdf692992cac7",
+        "screen": [
+          1183,
+          798
+        ],
+        "page": [
+          23,
+          24,
+          1159,
+          1630
+        ]
+      },
+      "contrast": [
+        {
+          "name": "settings description",
+          "foreground": "rgb(107, 85, 69)",
+          "background": [
+            252,
+            249,
+            244
+          ],
+          "ratio": 6.642,
+          "minimum": 4.5
+        },
+        {
+          "name": "settings help",
+          "foreground": "rgb(107, 85, 69)",
+          "background": [
+            252,
+            249,
+            244
+          ],
+          "ratio": 6.642,
+          "minimum": 4.5
+        },
+        {
+          "name": "settings group",
+          "foreground": "rgb(107, 85, 69)",
+          "background": [
+            252,
+            249,
+            244
+          ],
+          "ratio": 6.642,
+          "minimum": 4.5
+        },
+        {
+          "name": "selected settings label",
+          "foreground": "rgb(121, 70, 38)",
+          "background": [
+            243,
+            233,
+            222
+          ],
+          "ratio": 6.46,
+          "minimum": 4.5
+        },
+        {
+          "name": "settings selected marker",
+          "foreground": "rgb(121, 70, 38)",
+          "background": [
+            243,
+            233,
+            222
+          ],
+          "ratio": 6.46,
+          "minimum": 3
+        },
+        {
+          "name": "theme select keyboard focus",
+          "foreground": "rgb(121, 70, 38)",
+          "background": [
+            255,
+            253,
+            250
+          ],
+          "ratio": 7.612,
+          "outline": "solid 2px",
+          "focus": true,
+          "minimum": 3
+        },
+        {
+          "name": "status small text",
+          "foreground": "rgb(107, 85, 69)",
+          "background": [
+            252,
+            249,
+            244
+          ],
+          "ratio": 6.642,
+          "minimum": 4.5
+        },
+        {
+          "name": "status credit link",
+          "foreground": "rgb(121, 70, 38)",
+          "background": [
+            252,
+            249,
+            244
+          ],
+          "ratio": 7.359,
+          "minimum": 4.5
+        },
+        {
+          "name": "selected workspace label",
+          "foreground": "rgb(121, 70, 38)",
+          "background": [
+            247,
+            238,
+            227
+          ],
+          "ratio": 6.714,
+          "minimum": 4.5
+        },
+        {
+          "name": "workspace selected marker",
+          "foreground": "rgb(121, 70, 38)",
+          "background": [
+            247,
+            238,
+            227
+          ],
+          "ratio": 6.714,
+          "minimum": 3
+        },
+        {
+          "name": "selected tool icon",
+          "foreground": "rgb(121, 70, 38)",
+          "background": [
+            247,
+            238,
+            227
+          ],
+          "ratio": 6.714,
+          "minimum": 3
+        },
+        {
+          "name": "selected tool marker",
+          "foreground": "rgb(121, 70, 38)",
+          "background": [
+            247,
+            238,
+            227
+          ],
+          "ratio": 6.714,
+          "minimum": 3
+        },
+        {
+          "name": "selected page outline",
+          "foreground": "rgb(121, 70, 38)",
+          "background": [
+            255,
+            253,
+            250
+          ],
+          "ratio": 7.612,
+          "minimum": 3
+        },
+        {
+          "name": "selected sidebar tab marker",
+          "foreground": "rgb(121, 70, 38)",
+          "background": [
+            241,
+            230,
+            216
+          ],
+          "ratio": 6.275,
+          "minimum": 3
+        },
+        {
+          "name": "palette placeholder",
+          "foreground": "rgb(107, 85, 69)",
+          "background": [
+            252,
+            249,
+            244
+          ],
+          "ratio": 6.642,
+          "minimum": 4.5
+        },
+        {
+          "name": "palette selected marker",
+          "foreground": "rgb(121, 70, 38)",
+          "background": [
+            241,
+            230,
+            216
+          ],
+          "ratio": 6.275,
+          "minimum": 3
+        }
+      ]
+    }
+  },
+  "archives": {
+    "dark": {
+      "entryNames": [
+        "manifest.json",
+        "notebook.json",
+        "pages/mxa4kjap0024mf1.json"
+      ],
+      "entrySha256": {
+        "manifest.json": "9fa4e6f50789947aaedb7e6ebf1146558f295a1c43fd39229e0fcbc7f430e7f8",
+        "notebook.json": "30c73f02b0ff5d96df5310b34fd5af64787446619b62e66904fb433aa8ad97f8",
+        "pages/mxa4kjap0024mf1.json": "ee1223e276067b0e90f6860d8a218ed32b3f75bbe4df2f3862c8db8ce884c088"
+      },
+      "coordHash": "fd6ec35cce592ec9a4ead96accb27d655dab121ea59b8b4b4ef5fe775e5e3727",
+      "strokeCount": 3,
+      "pointCount": 1773
+    },
+    "light": {
+      "entryNames": [
+        "manifest.json",
+        "notebook.json",
+        "pages/mxa4kjap0024mf1.json"
+      ],
+      "entrySha256": {
+        "manifest.json": "9fa4e6f50789947aaedb7e6ebf1146558f295a1c43fd39229e0fcbc7f430e7f8",
+        "notebook.json": "30c73f02b0ff5d96df5310b34fd5af64787446619b62e66904fb433aa8ad97f8",
+        "pages/mxa4kjap0024mf1.json": "ee1223e276067b0e90f6860d8a218ed32b3f75bbe4df2f3862c8db8ce884c088"
+      },
+      "coordHash": "fd6ec35cce592ec9a4ead96accb27d655dab121ea59b8b4b4ef5fe775e5e3727",
+      "strokeCount": 3,
+      "pointCount": 1773
+    }
+  },
+  "errors": [],
+  "pdf": {
+    "light": {
+      "theme": "light",
+      "surround": [
+        248,
+        244,
+        238
+      ],
+      "edge": [
+        241,
+        230,
+        216
+      ],
+      "sample": [
+        204,
+        51,
+        33
+      ],
+      "pagePixelHash": "435f9f2cafa230c1d6a08bb487d8f2521b8ed1953a6d3c52d0b2ad95fe8d5043",
+      "screen": [
+        1183,
+        798
+      ],
+      "page": [
+        23,
+        24,
+        1159,
+        1537
+      ]
+    },
+    "dark": {
+      "theme": "dark",
+      "surround": [
+        17,
+        17,
+        19
+      ],
+      "edge": [
+        46,
+        46,
+        51
+      ],
+      "sample": [
+        204,
+        51,
+        33
+      ],
+      "pagePixelHash": "435f9f2cafa230c1d6a08bb487d8f2521b8ed1953a6d3c52d0b2ad95fe8d5043",
+      "screen": [
+        1183,
+        798
+      ],
+      "page": [
+        23,
+        24,
+        1159,
+        1537
+      ]
+    },
+    "assetSha256": "e3a113743ef5ed35698c2b04462aa5afc4aa172aa67d01683a8e935dc361a24e",
+    "meta": {
+      "id": "mxaa05r200586uh",
+      "w": 480,
+      "h": 640,
+      "paper": {
+        "style": "blank",
+        "spacing": 24,
+        "color": "white"
+      },
+      "pdf": {
+        "assetId": "mxaa05lo003d4r6",
+        "page": 1,
+        "x": 0,
+        "y": 0,
+        "w": 480,
+        "h": 640
+      }
+    }
+  },
+  "verdict": "PASS",
+  "contrastFailures": []
+}

@@ -1,0 +1,1046 @@
+diff --git a/src/app.css b/src/app.css
+index d47c643..4f418bb 100644
+--- a/src/app.css
++++ b/src/app.css
+@@ -7,14 +7,19 @@
+   --bg-hover: #2a2a2e;
+   --border: #2e2e33;
+   --border-focus: #d19a66;
++  --canvas-surround: var(--bg-deep);
++  --canvas-page-edge: #2e2e33;
+ 
+   --text-primary: #d4d4d8;
+   --text-secondary: #a1a1aa;
+-  --text-muted: #85858e;
++  --subtle-detail: #85858e;
++  --text-muted: #a1a1aa;
+ 
+   --accent: #d19a66;
+   --accent-hover: #c48b4f;
+   --accent-dim: rgba(209, 154, 102, 0.10);
++  --accent-ink: var(--accent);
++  --focus-ring: var(--accent-ink);
+   --selection: rgba(209, 154, 102, 0.25);
+ 
+   --success: #73c991;
+@@ -55,14 +60,17 @@
+   --bg-hover: #F1E6D8;
+   --border: #E7DCCE;
+   --border-focus: #D19A66;
++  --canvas-page-edge: #F1E6D8;
+ 
+   --text-primary: #4A3426;
+   --text-secondary: #6B5545;
+-  --text-muted: #A8A8B0;
++  --subtle-detail: #A8A8B0;
++  --text-muted: #6B5545;
+ 
+   --accent: #D19A66;
+   --accent-hover: #BD8757;
+   --accent-dim: rgba(209, 154, 102, 0.12);
++  --accent-ink: #794626;
+   --selection: rgba(209, 154, 102, 0.22);
+ 
+   --success: #397a57;
+@@ -110,16 +118,17 @@ html, body {
+ }
+ 
+ ::-webkit-scrollbar-thumb:hover {
+-  background: var(--text-muted);
++  background: var(--subtle-detail);
+ }
+ 
+ a {
+-  color: var(--accent);
++  color: var(--accent-ink);
+   text-decoration: none;
+ }
+ 
+ a:hover {
+-  color: var(--accent-hover);
++  color: var(--accent-ink);
++  text-decoration: underline;
+ }
+ 
+ button {
+@@ -131,6 +140,11 @@ button {
+   font-size: inherit;
+ }
+ 
++:root :is(button, input, select, textarea, a[href]):focus-visible {
++  outline: 2px solid var(--focus-ring);
++  outline-offset: -2px;
++}
++
+ kbd {
+   display: inline-flex;
+   align-items: center;
+diff --git a/src/lib/editor/canvas.ts b/src/lib/editor/canvas.ts
+index 72842c2..e32cf4f 100644
+--- a/src/lib/editor/canvas.ts
++++ b/src/lib/editor/canvas.ts
+@@ -486,7 +486,11 @@ function paperOnAllPages(index: number) {
+   if (ops.length > 0) history.run({ type: 'batch', ops });
+ }
+ 
+-preferences.subscribe((p) => (prefs = p));
++preferences.subscribe((p) => {
++  const themeChanged = prefs.theme !== p.theme;
++  prefs = p;
++  if (themeChanged) view?.refreshAppearance();
++});
+ 
+ if (typeof window !== 'undefined') {
+   setImageLoader(async (id) => (await storage.getAsset(id))?.blob);
+diff --git a/src/lib/editor/references.ts b/src/lib/editor/references.ts
+index e8a2cb0..3f125ac 100644
+--- a/src/lib/editor/references.ts
++++ b/src/lib/editor/references.ts
+@@ -9,7 +9,7 @@ import type { ImageSource } from '$lib/engine/types';
+ import { layoutOf } from '$lib/pdf/layout';
+ import { capScale, openPdf, renderPart, warmPdf, type Part } from '$lib/pdf/pdf';
+ import { deleteAsset, getAsset, listAssets, listPages, putAsset } from '$lib/storage/db';
+-import { activeTool, addToast, notebookId, panels, setWorkspace, updatePanels, workspace } from '$lib/stores/app';
++import { activeTool, addToast, notebookId, panels, setWorkspace, showRightPanel, workspace } from '$lib/stores/app';
+ import { preferences } from '$lib/stores/preferences';
+ import { tNow } from '$lib/i18n';
+ import {
+@@ -31,7 +31,7 @@ const SWEEP_DELAY = 4000;
+ export function showReferencePanel(study = false) {
+   const p = get(panels);
+   if (get(workspace) !== 'study' && (study || (!p.leftOpen && !p.rightOpen))) setWorkspace('study');
+-  if (!get(panels).rightOpen) updatePanels((q) => ({ ...q, rightOpen: true }));
++  if (!get(panels).rightOpen) showRightPanel();
+ }
+ 
+ function setActive(id: string) {
+diff --git a/src/lib/engine/render.ts b/src/lib/engine/render.ts
+index db8c8fb..e0a1e9e 100644
+--- a/src/lib/engine/render.ts
++++ b/src/lib/engine/render.ts
+@@ -12,7 +12,6 @@ type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
+ // one layer at this opacity, so overlapping highlighter marks never get darker
+ export const HIGHLIGHTER_ALPHA = 0.5;
+ 
+-const PAGE_BORDER = '#2e2e33';
+ export const PDF_WAITING = '#f1f1f3';
+ // the edge of a pdf page that shares its page with room for notes
+ export const PDF_EDGE = 'rgba(60, 60, 70, 0.18)';
+@@ -225,14 +224,15 @@ export function drawSheet(
+   h: number,
+   s: number,
+   viewW: number,
+-  viewH: number
++  viewH: number,
++  edgeColor: string
+ ) {
+   const left = Math.round(x);
+   const top = Math.round(y);
+   const right = Math.round(x + w);
+   const bottom = Math.round(y + h);
+   ctx.globalAlpha = 1;
+-  ctx.fillStyle = PAGE_BORDER;
++  ctx.fillStyle = edgeColor;
+   ctx.fillRect(left - 1, top - 1, right - left + 2, bottom - top + 2);
+   ctx.fillStyle = PAPER_COLORS[paper.color].paper;
+   ctx.fillRect(left, top, right - left, bottom - top);
+diff --git a/src/lib/engine/view.ts b/src/lib/engine/view.ts
+index 0b3a841..0ca373e 100644
+--- a/src/lib/engine/view.ts
++++ b/src/lib/engine/view.ts
+@@ -41,7 +41,6 @@ import { PAPER_COLORS } from '$lib/editor/paper';
+ import { capScale, MAX_PIXELS, onShot, previewScale, shotsOf, touchShot, want, type Wanted } from '$lib/pdf/pdf';
+ import { pickShots, sharp, type Part } from '$lib/pdf/shots';
+ 
+-const BG_DEEP = '#111113';
+ // how long the zoom has to rest before the tiles are rendered sharp again
+ const ZOOM_SETTLE = 150;
+ // time per frame for rendering missing tiles
+@@ -183,6 +182,7 @@ export class CanvasView {
+   private broken = false;
+   private observer: ResizeObserver;
+   private dprQuery: MediaQueryList | null = null;
++  private backgroundColors: { surround: string; pageEdge: string } | null = null;
+ 
+   constructor(
+     host: HTMLElement,
+@@ -291,6 +291,12 @@ export class CanvasView {
+     if (!this.raf) this.raf = requestAnimationFrame(this.frame);
+   }
+ 
++  refreshAppearance() {
++    this.backgroundColors = null;
++    this.bgDirty = true;
++    this.requestFrame();
++  }
++
+   requestLive() {
+     this.liveDirty = true;
+     this.requestFrame();
+@@ -947,13 +953,24 @@ export class CanvasView {
+       this.wantPdf(this.board, this.board + 1);
+       return;
+     }
+-    ctx.fillStyle = BG_DEEP;
++    if (!this.backgroundColors) {
++      const style = getComputedStyle(this.host);
++      this.backgroundColors = {
++        surround: style.getPropertyValue('--canvas-surround').trim(),
++        pageEdge: style.getPropertyValue('--canvas-page-edge').trim()
++      };
++    }
++    const { surround, pageEdge } = this.backgroundColors;
++    ctx.fillStyle = surround;
+     ctx.fillRect(0, 0, w, h);
+     const [from, to] = visiblePages(this.rects, this.cam.y, this.cam.y + this.height / this.cam.zoom);
+     for (let i = from; i < to; i++) {
+       const r = this.rects[i];
+       const paper = this.doc.notebook.pages[i].paper;
+-      drawSheet(ctx, paper, (r.x - this.cam.x) * s, (r.y - this.cam.y) * s, r.w * s, r.h * s, s, w, h);
++      drawSheet(
++        ctx, paper, (r.x - this.cam.x) * s, (r.y - this.cam.y) * s,
++        r.w * s, r.h * s, s, w, h, pageEdge
++      );
+       this.drawPdf(ctx, i);
+       this.drawImages(ctx, i);
+     }
+diff --git a/src/lib/stores/app.ts b/src/lib/stores/app.ts
+index f30c91b..802e295 100644
+--- a/src/lib/stores/app.ts
++++ b/src/lib/stores/app.ts
+@@ -136,7 +136,19 @@ function createLayout() {
+ 
+ export const layout = createLayout();
+ 
+-export const panels = derived([layout, workspace], ([$layout, $workspace]) => $layout[$workspace]);
++type PanelSide = 'left' | 'right';
++
++export const compactPanels = writable(false);
++const drawer = writable<PanelSide | null>(null);
++
++export const panels = derived(
++  [layout, workspace, compactPanels, drawer],
++  ([$layout, $workspace, $compact, $drawer]) => {
++    const desktop = $layout[$workspace];
++    if (!$compact) return desktop;
++    return { ...desktop, leftOpen: $drawer === 'left', rightOpen: $drawer === 'right' };
++  }
++);
+ 
+ export function updatePanels(fn: (panels: PanelLayout) => PanelLayout) {
+   const ws = get(workspace);
+@@ -147,6 +159,7 @@ export function updatePanels(fn: (panels: PanelLayout) => PanelLayout) {
+ // always goes back to the panels of that workspace
+ export function setWorkspace(ws: Workspace) {
+   const fresh = defaultLayout()[ws];
++  if (get(compactPanels)) drawer.set(fresh.leftOpen ? 'left' : fresh.rightOpen ? 'right' : null);
+   layout.update((all) => ({
+     ...all,
+     [ws]: { ...all[ws], leftOpen: fresh.leftOpen, rightOpen: fresh.rightOpen }
+@@ -154,17 +167,29 @@ export function setWorkspace(ws: Workspace) {
+   workspace.set(ws);
+ }
+ 
++function setPanel(side: PanelSide, open: boolean) {
++  if (get(compactPanels)) {
++    drawer.update((current) => (open ? side : current === side ? null : current));
++  } else {
++    updatePanels((p) => ({ ...p, [side === 'left' ? 'leftOpen' : 'rightOpen']: open }));
++  }
++}
++
+ export function toggleLeftPanel() {
+-  updatePanels((p) => ({ ...p, leftOpen: !p.leftOpen }));
++  setPanel('left', !get(panels).leftOpen);
+ }
+ 
+ export function toggleRightPanel() {
+-  updatePanels((p) => ({ ...p, rightOpen: !p.rightOpen }));
++  setPanel('right', !get(panels).rightOpen);
++}
++
++export function showRightPanel() {
++  setPanel('right', true);
+ }
+ 
+ export function showLeftTab(tab: LeftPanelTab) {
+   leftPanelTab.set(tab);
+-  updatePanels((p) => ({ ...p, leftOpen: true }));
++  setPanel('left', true);
+ }
+ 
+ export const activeTool = writable<ToolId>('pen');
+diff --git a/src/lib/ui/CommandPalette.svelte b/src/lib/ui/CommandPalette.svelte
+index 78929b4..eaa5409 100644
+--- a/src/lib/ui/CommandPalette.svelte
++++ b/src/lib/ui/CommandPalette.svelte
+@@ -183,6 +183,7 @@
+ 
+   .result-item.selected {
+     background: var(--bg-hover);
++    box-shadow: inset 2px 0 var(--accent-ink);
+   }
+ 
+   .result-label {
+diff --git a/src/lib/ui/DropOverlay.svelte b/src/lib/ui/DropOverlay.svelte
+index 3ba283e..83312b6 100644
+--- a/src/lib/ui/DropOverlay.svelte
++++ b/src/lib/ui/DropOverlay.svelte
+@@ -84,7 +84,7 @@
+     align-items: center;
+     gap: 6px;
+     padding: 28px 40px;
+-    color: var(--accent);
++    color: var(--accent-ink);
+     background: var(--bg-surface);
+     border: 1px dashed var(--accent);
+   }
+diff --git a/src/lib/ui/Menu.svelte b/src/lib/ui/Menu.svelte
+index 5399640..378250e 100644
+--- a/src/lib/ui/Menu.svelte
++++ b/src/lib/ui/Menu.svelte
+@@ -323,6 +323,10 @@
+     color: var(--text-primary);
+   }
+ 
++  .menu-item.active:not(:disabled) {
++    box-shadow: inset 2px 0 var(--accent-ink);
++  }
++
+   .menu-item:disabled {
+     opacity: 0.35;
+     cursor: default;
+@@ -337,7 +341,7 @@
+     display: flex;
+     align-items: center;
+     justify-content: center;
+-    color: var(--accent);
++    color: var(--accent-ink);
+     flex-shrink: 0;
+   }
+ 
+diff --git a/src/lib/ui/NotebooksPanel.svelte b/src/lib/ui/NotebooksPanel.svelte
+index 9544ad8..7255f86 100644
+--- a/src/lib/ui/NotebooksPanel.svelte
++++ b/src/lib/ui/NotebooksPanel.svelte
+@@ -77,7 +77,7 @@
+   }
+ 
+   .row.open {
+-    border-left-color: var(--accent);
++    border-left-color: var(--accent-ink);
+     background: var(--accent-dim);
+   }
+ 
+@@ -97,7 +97,7 @@
+   }
+ 
+   .row.open .main {
+-    color: var(--accent);
++    color: var(--accent-ink);
+   }
+ 
+   .text {
+diff --git a/src/lib/ui/NumberField.svelte b/src/lib/ui/NumberField.svelte
+index c7f4b3d..6ede9a6 100644
+--- a/src/lib/ui/NumberField.svelte
++++ b/src/lib/ui/NumberField.svelte
+@@ -167,7 +167,7 @@
+     font-family: var(--font-editor);
+     font-size: 11.5px;
+     line-height: 16px;
+-    color: var(--accent);
++    color: var(--accent-ink);
+     background: var(--bg-elevated);
+     border: 1px solid transparent;
+     border-bottom-color: var(--border);
+diff --git a/src/lib/ui/OptionsBar.svelte b/src/lib/ui/OptionsBar.svelte
+index d2a296d..dfe946c 100644
+--- a/src/lib/ui/OptionsBar.svelte
++++ b/src/lib/ui/OptionsBar.svelte
+@@ -9,14 +9,14 @@
+   import ZoomControls from './options/ZoomControls.svelte';
+   import { actions } from '$lib/editor/actions';
+   import { toolById } from '$lib/editor/tools';
+-  import { activeTool, updatePanels } from '$lib/stores/app';
++  import { activeTool, showRightPanel } from '$lib/stores/app';
+   import { t } from '$lib/i18n';
+   import type { Key } from '$lib/i18n/en';
+ 
+   const tool = $derived(toolById($activeTool));
+ 
+   function openReference() {
+-    updatePanels((p) => ({ ...p, rightOpen: true }));
++    showRightPanel();
+     actions.openReference();
+   }
+ </script>
+diff --git a/src/lib/ui/PagesPanel.svelte b/src/lib/ui/PagesPanel.svelte
+index 014c3f5..e4e4e52 100644
+--- a/src/lib/ui/PagesPanel.svelte
++++ b/src/lib/ui/PagesPanel.svelte
+@@ -238,7 +238,7 @@
+   }
+ 
+   .page.active canvas {
+-    outline: 2px solid var(--accent);
++    outline: 2px solid var(--accent-ink);
+     outline-offset: 2px;
+   }
+ 
+@@ -254,7 +254,7 @@
+     left: -6px;
+     right: -6px;
+     height: 2px;
+-    background: var(--accent);
++    background: var(--accent-ink);
+   }
+ 
+   .page.drop-before::before {
+@@ -273,7 +273,7 @@
+   }
+ 
+   .page.active .number {
+-    color: var(--accent);
++    color: var(--accent-ink);
+   }
+ 
+   .add {
+@@ -290,7 +290,7 @@
+   }
+ 
+   .add:hover {
+-    color: var(--accent);
+-    border-color: var(--accent);
++    color: var(--accent-ink);
++    border-color: var(--accent-ink);
+   }
+ </style>
+diff --git a/src/lib/ui/PanelTabs.svelte b/src/lib/ui/PanelTabs.svelte
+index 906eae0..b7579d7 100644
+--- a/src/lib/ui/PanelTabs.svelte
++++ b/src/lib/ui/PanelTabs.svelte
+@@ -138,6 +138,7 @@
+ 
+   .panel-tab.active {
+     color: var(--text-primary);
++    box-shadow: inset 0 -2px var(--accent-ink);
+   }
+ 
+   .tab-close {
+@@ -152,7 +153,8 @@
+   }
+ 
+   .tab:hover .tab-close,
+-  .tab.active .tab-close {
++  .tab.active .tab-close,
++  .tab-close:focus-visible {
+     opacity: 1;
+   }
+ 
+diff --git a/src/lib/ui/ScrollIndicator.svelte b/src/lib/ui/ScrollIndicator.svelte
+index 76dc946..3b9c2d2 100644
+--- a/src/lib/ui/ScrollIndicator.svelte
++++ b/src/lib/ui/ScrollIndicator.svelte
+@@ -75,6 +75,6 @@
+ 
+   .scroll:hover .thumb,
+   .thumb:global(.dragging) {
+-    background: var(--text-muted);
++    background: var(--subtle-detail);
+   }
+ </style>
+diff --git a/src/lib/ui/SelectField.svelte b/src/lib/ui/SelectField.svelte
+index a63099f..7ff3fca 100644
+--- a/src/lib/ui/SelectField.svelte
++++ b/src/lib/ui/SelectField.svelte
+@@ -37,7 +37,6 @@
+     border: 1px solid transparent;
+     border-bottom-color: var(--border);
+     border-radius: 0;
+-    outline: none;
+     cursor: pointer;
+     appearance: none;
+     /* the arrow, drawn in css so no image or icon component is needed here */
+diff --git a/src/lib/ui/StatusBar.svelte b/src/lib/ui/StatusBar.svelte
+index 93c6142..12e4aba 100644
+--- a/src/lib/ui/StatusBar.svelte
++++ b/src/lib/ui/StatusBar.svelte
+@@ -16,7 +16,7 @@
+   import type { Key } from '$lib/i18n/en';
+ 
+   const statusColors: Record<string, string> = {
+-    saved: 'var(--text-muted)',
++    saved: 'var(--subtle-detail)',
+     saving: 'var(--accent)',
+     failed: 'var(--error)'
+   };
+@@ -36,7 +36,7 @@
+   const pageWord = $derived($notebookKind === 'board' ? $t('word.board') : $t('word.page'));
+ 
+   const bridgeColors: Record<string, string> = {
+-    off: 'var(--text-muted)',
++    off: 'var(--subtle-detail)',
+     connecting: 'var(--warning)',
+     connected: 'var(--success)'
+   };
+@@ -180,12 +180,13 @@
+   }
+ 
+   .credit a {
+-    color: var(--accent);
++    color: var(--accent-ink);
+     text-decoration: none;
+   }
+ 
+   .credit a:hover {
+-    color: var(--accent-hover);
++    color: var(--accent-ink);
++    text-decoration: underline;
+   }
+ 
+ 
+diff --git a/src/lib/ui/ToggleField.svelte b/src/lib/ui/ToggleField.svelte
+index eeeb8b4..2e08c3a 100644
+--- a/src/lib/ui/ToggleField.svelte
++++ b/src/lib/ui/ToggleField.svelte
+@@ -41,7 +41,7 @@
+ 
+   .switch.on {
+     background: var(--accent-dim);
+-    border-color: var(--accent);
++    border-color: var(--accent-ink);
+   }
+ 
+   .switch:disabled {
+@@ -57,7 +57,7 @@
+   }
+ 
+   .switch.on .knob {
+-    background: var(--accent);
++    background: var(--accent-ink);
+     transform: translateX(12px);
+   }
+ </style>
+diff --git a/src/lib/ui/ToolRail.svelte b/src/lib/ui/ToolRail.svelte
+index 795c6de..9630edf 100644
+--- a/src/lib/ui/ToolRail.svelte
++++ b/src/lib/ui/ToolRail.svelte
+@@ -1,6 +1,6 @@
+ <script lang="ts">
+   import { tools } from '$lib/editor/tools';
+-  import { activeTool, panels, toggleLeftPanel, toggleRightPanel } from '$lib/stores/app';
++  import { activeTool, compactPanels, panels, toggleLeftPanel, toggleRightPanel } from '$lib/stores/app';
+   import { preferences } from '$lib/stores/preferences';
+   import { t } from '$lib/i18n';
+   import type { Key } from '$lib/i18n/en';
+@@ -16,7 +16,7 @@
+   });
+ </script>
+ 
+-<div class="tool-rail" role="toolbar" aria-label={$t('rail.tools')} aria-orientation="vertical">
++<div class="tool-rail" class:compact={$compactPanels} role="toolbar" aria-label={$t('rail.tools')} aria-orientation="vertical">
+   <div class="tools">
+     {#each shown as tool (tool.id)}
+       <button
+@@ -33,20 +33,24 @@
+ 
+   <div class="panel-toggles">
+     <button
++      id="left-panel-toggle"
+       class="tool-btn"
+       class:on={$panels.leftOpen}
+       title={$t('rail.pages-panel-hint')}
+       aria-label={$t('rail.pages-panel')}
+-      aria-pressed={$panels.leftOpen}
++      aria-expanded={$panels.leftOpen}
++      aria-controls={$panels.leftOpen ? 'left-panel' : undefined}
+       onclick={toggleLeftPanel}>
+       <Icon name="panelLeft" size={15} />
+     </button>
+     <button
++      id="right-panel-toggle"
+       class="tool-btn"
+       class:on={$panels.rightOpen}
+       title={$t('rail.reference-panel-hint')}
+       aria-label={$t('rail.reference-panel')}
+-      aria-pressed={$panels.rightOpen}
++      aria-expanded={$panels.rightOpen}
++      aria-controls={$panels.rightOpen ? 'right-panel' : undefined}
+       onclick={toggleRightPanel}>
+       <Icon name="panelRight" size={15} />
+     </button>
+@@ -55,7 +59,7 @@
+ 
+ <style>
+   .tool-rail {
+-    width: var(--toolbar-h);
++    width: var(--rail-width, var(--toolbar-h));
+     flex-shrink: 0;
+     display: flex;
+     flex-direction: column;
+@@ -105,10 +109,17 @@
+ 
+   .tool-btn.active {
+     background: var(--accent-dim);
+-    color: var(--accent);
++    color: var(--accent-ink);
++    box-shadow: inset 2px 0 var(--accent-ink);
+   }
+ 
+   .tool-btn.on {
+-    color: var(--accent);
++    color: var(--accent-ink);
++    box-shadow: inset 2px 0 var(--accent-ink);
++  }
++
++  .compact .panel-toggles .tool-btn {
++    width: 100%;
++    height: 44px;
+   }
+ </style>
+diff --git a/src/lib/ui/TopBar.svelte b/src/lib/ui/TopBar.svelte
+index 531eb1b..68d86d1 100644
+--- a/src/lib/ui/TopBar.svelte
++++ b/src/lib/ui/TopBar.svelte
+@@ -72,6 +72,7 @@
+       <button
+         class="tool-btn"
+         class:active={$workspace === ws.id}
++        aria-pressed={$workspace === ws.id}
+         title={$t('topbar.workspace-hint', { name: $t(ws.labelKey as Key), shortcut: ws.shortcut })}
+         onclick={() => setWorkspace(ws.id)}>
+         {$t(ws.labelKey as Key)}
+@@ -270,7 +271,8 @@
+ 
+   .tool-btn.active {
+     background: var(--accent-dim);
+-    color: var(--accent);
++    color: var(--accent-ink);
++    box-shadow: inset 0 -2px var(--accent-ink);
+   }
+ 
+   .topbar-actions {
+@@ -305,10 +307,12 @@
+ 
+   .action-btn.on {
+     background: var(--accent-dim);
+-    color: var(--accent);
++    color: var(--accent-ink);
++    box-shadow: inset 0 -2px var(--accent-ink);
+   }
+ 
+   .action-btn.accent {
++    --focus-ring: #4a3426;
+     background: var(--accent);
+     color: #111;
+   }
+diff --git a/src/lib/ui/Welcome.svelte b/src/lib/ui/Welcome.svelte
+index a683120..78f2a67 100644
+--- a/src/lib/ui/Welcome.svelte
++++ b/src/lib/ui/Welcome.svelte
+@@ -130,6 +130,7 @@
+   }
+ 
+   .welcome-btn.primary {
++    --focus-ring: #4a3426;
+     background: var(--accent);
+     color: #111;
+   }
+@@ -224,6 +225,6 @@
+   }
+ 
+   .welcome-links a:hover {
+-    color: var(--accent);
++    color: var(--accent-ink);
+   }
+ </style>
+diff --git a/src/lib/ui/dialogs/ConfirmDialog.svelte b/src/lib/ui/dialogs/ConfirmDialog.svelte
+index b2bff6b..fbbd7c5 100644
+--- a/src/lib/ui/dialogs/ConfirmDialog.svelte
++++ b/src/lib/ui/dialogs/ConfirmDialog.svelte
+@@ -48,6 +48,7 @@
+   }
+ 
+   .dialog-btn.primary {
++    --focus-ring: #4a3426;
+     background: var(--accent);
+     border-color: var(--accent);
+     color: #111;
+diff --git a/src/lib/ui/dialogs/LinkDialog.svelte b/src/lib/ui/dialogs/LinkDialog.svelte
+index 0624fa8..31884a2 100644
+--- a/src/lib/ui/dialogs/LinkDialog.svelte
++++ b/src/lib/ui/dialogs/LinkDialog.svelte
+@@ -90,6 +90,7 @@
+   }
+ 
+   .dialog-btn.primary {
++    --focus-ring: #4a3426;
+     background: var(--accent);
+     border-color: var(--accent);
+     color: #111;
+diff --git a/src/lib/ui/dialogs/PdfDialog.svelte b/src/lib/ui/dialogs/PdfDialog.svelte
+index 0e95278..0f55f54 100644
+--- a/src/lib/ui/dialogs/PdfDialog.svelte
++++ b/src/lib/ui/dialogs/PdfDialog.svelte
+@@ -235,7 +235,8 @@
+ 
+   .seg-btn.active {
+     background: var(--accent-dim);
+-    color: var(--accent);
++    color: var(--accent-ink);
++    box-shadow: inset 0 -2px var(--accent-ink);
+   }
+ 
+   .sheet {
+@@ -293,7 +294,7 @@
+   }
+ 
+   .remember input {
+-    accent-color: var(--accent);
++    accent-color: var(--accent-ink);
+   }
+ 
+   .dialog-btn {
+diff --git a/src/lib/ui/dialogs/PreferencesDialog.svelte b/src/lib/ui/dialogs/PreferencesDialog.svelte
+index 9c6aa7f..c118c99 100644
+--- a/src/lib/ui/dialogs/PreferencesDialog.svelte
++++ b/src/lib/ui/dialogs/PreferencesDialog.svelte
+@@ -87,7 +87,8 @@
+ 
+   .category.active {
+     background: var(--accent-dim);
+-    color: var(--accent);
++    color: var(--accent-ink);
++    box-shadow: inset 2px 0 var(--accent-ink);
+   }
+ 
+   .page {
+@@ -110,6 +111,7 @@
+   }
+ 
+   .dialog-btn.primary {
++    --focus-ring: #4a3426;
+     background: var(--accent);
+     border-color: var(--accent);
+     color: #111;
+diff --git a/src/lib/ui/dialogs/RenameDialog.svelte b/src/lib/ui/dialogs/RenameDialog.svelte
+index 6b2f6cc..9bc90f6 100644
+--- a/src/lib/ui/dialogs/RenameDialog.svelte
++++ b/src/lib/ui/dialogs/RenameDialog.svelte
+@@ -79,6 +79,7 @@
+   }
+ 
+   .dialog-btn.primary {
++    --focus-ring: #4a3426;
+     background: var(--accent);
+     border-color: var(--accent);
+     color: #111;
+diff --git a/src/lib/ui/dialogs/prefs/GeneralPrefs.svelte b/src/lib/ui/dialogs/prefs/GeneralPrefs.svelte
+index b0c4bfc..79dc171 100644
+--- a/src/lib/ui/dialogs/prefs/GeneralPrefs.svelte
++++ b/src/lib/ui/dialogs/prefs/GeneralPrefs.svelte
+@@ -154,6 +154,6 @@
+   }
+ 
+   .links a:hover {
+-    color: var(--accent);
++    color: var(--accent-ink);
+   }
+ </style>
+diff --git a/src/lib/ui/dialogs/prefs/PaperPrefs.svelte b/src/lib/ui/dialogs/prefs/PaperPrefs.svelte
+index beec08c..a8c2604 100644
+--- a/src/lib/ui/dialogs/prefs/PaperPrefs.svelte
++++ b/src/lib/ui/dialogs/prefs/PaperPrefs.svelte
+@@ -115,8 +115,8 @@
+ 
+   .segment.active {
+     background: var(--accent-dim);
+-    border-color: var(--accent);
+-    color: var(--accent);
++    border-color: var(--accent-ink);
++    color: var(--accent-ink);
+   }
+ 
+   .chip {
+diff --git a/src/lib/ui/dialogs/prefs/PensPrefs.svelte b/src/lib/ui/dialogs/prefs/PensPrefs.svelte
+index b3a06e2..cc2f751 100644
+--- a/src/lib/ui/dialogs/prefs/PensPrefs.svelte
++++ b/src/lib/ui/dialogs/prefs/PensPrefs.svelte
+@@ -168,12 +168,12 @@
+   }
+ 
+   .pick:hover {
+-    border-color: var(--accent);
++    border-color: var(--accent-ink);
+   }
+ 
+   .pick.on {
+-    border-color: var(--accent);
+-    background: radial-gradient(circle, var(--accent) 3px, transparent 3.5px);
++    border-color: var(--accent-ink);
++    background: radial-gradient(circle, var(--accent-ink) 3px, transparent 3.5px);
+   }
+ 
+   .remove {
+diff --git a/src/lib/ui/options/EraserOptions.svelte b/src/lib/ui/options/EraserOptions.svelte
+index a831306..18bc86b 100644
+--- a/src/lib/ui/options/EraserOptions.svelte
++++ b/src/lib/ui/options/EraserOptions.svelte
+@@ -63,7 +63,8 @@
+ 
+   .segment.active {
+     background: var(--accent-dim);
+-    color: var(--accent);
++    color: var(--accent-ink);
++    box-shadow: inset 0 -2px var(--accent-ink);
+   }
+ 
+   .sep {
+diff --git a/src/lib/ui/options/PaperSelect.svelte b/src/lib/ui/options/PaperSelect.svelte
+index 09cd2c0..5ce9df5 100644
+--- a/src/lib/ui/options/PaperSelect.svelte
++++ b/src/lib/ui/options/PaperSelect.svelte
+@@ -88,6 +88,7 @@
+ 
+   .icon-btn.active {
+     background: var(--accent-dim);
+-    color: var(--accent);
++    color: var(--accent-ink);
++    box-shadow: inset 0 -2px var(--accent-ink);
+   }
+ </style>
+diff --git a/src/lib/ui/options/PenChips.svelte b/src/lib/ui/options/PenChips.svelte
+index 2dea399..e9a5fb1 100644
+--- a/src/lib/ui/options/PenChips.svelte
++++ b/src/lib/ui/options/PenChips.svelte
+@@ -54,8 +54,8 @@
+ 
+   .chip.active {
+     background: var(--accent-dim);
+-    border-color: var(--accent);
+-    color: var(--accent);
++    border-color: var(--accent-ink);
++    color: var(--accent-ink);
+   }
+ 
+   /* the ring keeps black ink visible on the dark bar */
+diff --git a/src/lib/ui/options/ShapeOptions.svelte b/src/lib/ui/options/ShapeOptions.svelte
+index 21e7d63..d13c555 100644
+--- a/src/lib/ui/options/ShapeOptions.svelte
++++ b/src/lib/ui/options/ShapeOptions.svelte
+@@ -70,7 +70,8 @@
+ 
+   .icon-btn.active {
+     background: var(--accent-dim);
+-    color: var(--accent);
++    color: var(--accent-ink);
++    box-shadow: inset 0 -2px var(--accent-ink);
+   }
+ 
+   .sep {
+diff --git a/src/lib/ui/options/SwatchRow.svelte b/src/lib/ui/options/SwatchRow.svelte
+index 8c9248b..9ada1e6 100644
+--- a/src/lib/ui/options/SwatchRow.svelte
++++ b/src/lib/ui/options/SwatchRow.svelte
+@@ -61,7 +61,7 @@
+   }
+ 
+   .swatch.active {
+-    outline: 1px solid var(--accent);
++    outline: 1px solid var(--accent-ink);
+     outline-offset: 1px;
+   }
+ 
+@@ -72,6 +72,11 @@
+     background: conic-gradient(#e06c75, #e5c07b, #73c991, #61afef, #c678dd, #e06c75);
+   }
+ 
++  .custom:has(input:focus-visible) {
++    outline: 2px solid var(--focus-ring);
++    outline-offset: 1px;
++  }
++
+   .custom input {
+     position: absolute;
+     inset: 0;
+diff --git a/src/lib/ui/options/ZoomControls.svelte b/src/lib/ui/options/ZoomControls.svelte
+index c8c470d..0615a77 100644
+--- a/src/lib/ui/options/ZoomControls.svelte
++++ b/src/lib/ui/options/ZoomControls.svelte
+@@ -51,7 +51,7 @@
+     padding: 0 4px;
+     font-family: var(--font-editor);
+     font-size: 11px;
+-    color: var(--accent);
++    color: var(--accent-ink);
+     text-align: center;
+   }
+ 
+diff --git a/src/lib/ui/reference/PdfReader.svelte b/src/lib/ui/reference/PdfReader.svelte
+index 506d23a..24ce219 100644
+--- a/src/lib/ui/reference/PdfReader.svelte
++++ b/src/lib/ui/reference/PdfReader.svelte
+@@ -483,7 +483,7 @@
+   }
+ 
+   .hint {
+-    color: var(--accent);
++    color: var(--accent-ink);
+     font-size: 10.5px;
+     margin-right: 6px;
+     white-space: nowrap;
+diff --git a/src/routes/+page.svelte b/src/routes/+page.svelte
+index 2d3a21c..ace5f68 100644
+--- a/src/routes/+page.svelte
++++ b/src/routes/+page.svelte
+@@ -7,6 +7,7 @@
+   import CanvasArea from '$lib/ui/CanvasArea.svelte';
+   import RightPanel from '$lib/ui/RightPanel.svelte';
+   import Resizer from '$lib/ui/Resizer.svelte';
++  import Icon from '$lib/ui/Icon.svelte';
+   import StatusBar from '$lib/ui/StatusBar.svelte';
+   import Welcome from '$lib/ui/Welcome.svelte';
+   import CommandPalette from '$lib/ui/CommandPalette.svelte';
+@@ -22,7 +23,10 @@
+   import { startLibrary } from '$lib/editor/library';
+   import { installBridge } from '$lib/bridge/connection';
+   import { watchFullscreen } from '$lib/editor/present';
+-  import { MIN_LEFT, MIN_RIGHT, notebookName, notebookOpen, panels, starting, updatePanels } from '$lib/stores/app';
++  import {
++    compactPanels, MIN_LEFT, MIN_RIGHT, notebookName, notebookOpen, panels, starting,
++    toggleLeftPanel, toggleRightPanel, updatePanels
++  } from '$lib/stores/app';
+   import { preferences } from '$lib/stores/preferences';
+   import { t, tNow } from '$lib/i18n';
+ 
+@@ -30,8 +34,10 @@
+   const SPLITTER = 3;
+   // the canvas is what this is all for, the panels give way before it does
+   const MIN_CANVAS = 280;
++  const MIN_DOCKED_WIDTH = RAIL + 2 * SPLITTER + MIN_LEFT + MIN_RIGHT + MIN_CANVAS;
+ 
+   let mainWidth = $state(1200);
++  $effect(() => compactPanels.set(mainWidth < MIN_DOCKED_WIDTH));
+ 
+   // rebuilt on a language switch, the labels are made when the list is made
+   const commands = $derived.by(() => {
+@@ -67,6 +73,13 @@
+     if (free > 0) updatePanels((p) => ({ ...p, rightShare: next / free }));
+   }
+ 
++  function dismissDrawer() {
++    const left = $panels.leftOpen;
++    if (left) toggleLeftPanel();
++    else toggleRightPanel();
++    document.getElementById(left ? 'left-panel-toggle' : 'right-panel-toggle')?.focus();
++  }
++
+   onMount(() => {
+     const removeShortcuts = installShortcuts();
+     const removeFullscreen = watchFullscreen();
+@@ -91,14 +104,19 @@
+ 
+   {#if $notebookOpen}
+     <OptionsBar />
+-    <main class="main-area" bind:clientWidth={mainWidth}>
++    <main class="main-area" class:compact={$compactPanels} bind:clientWidth={mainWidth}>
+       <ToolRail />
+ 
++      {#if $compactPanels && ($panels.leftOpen || $panels.rightOpen)}
++        <button class="drawer-backdrop" type="button" tabindex="-1" aria-label={$t('a11y.close')} onclick={dismissDrawer}></button>
++      {/if}
++
+       {#if $panels.leftOpen}
+-        <div class="side" style="width: {leftWidth}px">
++        <div class="side left" id="left-panel" style:width={$compactPanels ? null : `${leftWidth}px`}>
++          {#if $compactPanels}{@render drawerClose()}{/if}
+           <LeftPanel />
+         </div>
+-        <Resizer onresize={resizeLeft} />
++        {#if !$compactPanels}<Resizer onresize={resizeLeft} />{/if}
+       {/if}
+ 
+       <div class="canvas">
+@@ -106,8 +124,9 @@
+       </div>
+ 
+       {#if $panels.rightOpen}
+-        <Resizer onresize={resizeRight} />
+-        <div class="side" style="width: {rightWidth}px">
++        {#if !$compactPanels}<Resizer onresize={resizeRight} />{/if}
++        <div class="side right" id="right-panel" style:width={$compactPanels ? null : `${rightWidth}px`}>
++          {#if $compactPanels}{@render drawerClose()}{/if}
+           <RightPanel />
+         </div>
+       {/if}
+@@ -126,6 +145,13 @@
+ <Dialogs />
+ <DropOverlay />
+ 
++{#snippet drawerClose()}
++  <button class="drawer-close" type="button" onclick={dismissDrawer}>
++    <Icon name="close" size={16} />
++    {$t('a11y.close')}
++  </button>
++{/snippet}
++
+ <style>
+   .app {
+     height: 100vh;
+@@ -159,4 +185,55 @@
+     min-width: 0;
+     height: 100%;
+   }
++
++  .main-area.compact {
++    --rail-width: 44px;
++    position: relative;
++  }
++
++  .compact .canvas {
++    isolation: isolate;
++  }
++
++  .drawer-backdrop {
++    position: absolute;
++    inset: 0 0 0 var(--rail-width);
++    background: rgb(0 0 0 / 0.28);
++    z-index: 2;
++  }
++
++  .compact .side {
++    position: absolute;
++    top: 0;
++    bottom: 0;
++    width: min(360px, calc(100% - var(--rail-width) - 28px));
++    z-index: 3;
++    display: grid;
++    grid-template-rows: auto minmax(0, 1fr);
++    background: var(--bg-surface);
++    box-shadow: 0 0 16px rgb(0 0 0 / 0.28);
++  }
++
++  .compact .left {
++    left: var(--rail-width);
++  }
++
++  .compact .right {
++    right: 0;
++  }
++
++  .drawer-close {
++    display: flex;
++    justify-content: center;
++    align-items: center;
++    gap: 6px;
++    justify-self: end;
++    min-height: 44px;
++    padding: 0 12px;
++    color: var(--text-muted);
++  }
++
++  .drawer-close:hover {
++    background: var(--bg-hover);
++  }
+ </style>
