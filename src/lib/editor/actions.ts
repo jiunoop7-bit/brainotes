@@ -18,6 +18,8 @@ export interface Actions {
   zoomOut: () => void;
   // back to the zoom where the page fills the width of the canvas
   zoomReset: () => void;
+  // fit the current page in both dimensions of the canvas
+  zoomFitPage: () => void;
   newPage: () => void;
   deletePage: (index: number) => void;
   duplicatePage: (index: number) => void;
@@ -65,6 +67,7 @@ export const actions: Actions = {
   zoomIn: nothing,
   zoomOut: nothing,
   zoomReset: nothing,
+  zoomFitPage: nothing,
   newPage: nothing,
   deletePage: nothing,
   duplicatePage: nothing,
