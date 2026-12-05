@@ -481,7 +481,7 @@ export const zhCN = {
   'welcome.legal': '法律信息',
   'welcome.open-file-hint': '打开保存为 .brainotes 文件的笔记本',
 
-  // ── 命令面板 39 条 ──────────────────────────────────────────────────────
+  // ── 命令面板 40 条 ──────────────────────────────────────────────────────
   'command.category.notebook': '笔记本',
   'command.category.pages': '页面',
   'command.category.edit': '编辑',
