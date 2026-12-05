@@ -6,6 +6,7 @@
   import { beforeNavigate } from '$app/navigation';
   import { updated } from '$app/state';
   import type { Snippet } from 'svelte';
+  import { bindDocumentLanguage } from '$lib/i18n';
 
   let { children }: { children: Snippet } = $props();
 
@@ -18,7 +19,11 @@
 
   // the dev server rebuilds the worker on every change, it only runs in a real build
   onMount(() => {
-    if (!browser || dev || !('serviceWorker' in navigator)) return;
+    // Keep <html lang> aligned with the user's live interface-language choice.
+    // app.html supplies the Simplified Chinese default for the initial document.
+    const unbindDocumentLanguage = bindDocumentLanguage(document.documentElement);
+
+    if (!browser || dev || !('serviceWorker' in navigator)) return unbindDocumentLanguage;
     navigator.serviceWorker.register('/service-worker.js').catch(() => {});
     // a hard reload skips the worker, it is asked to take the page back
     navigator.serviceWorker.ready
@@ -26,6 +31,8 @@
         if (!navigator.serviceWorker.controller) reg.active?.postMessage({ type: 'claim' });
       })
       .catch(() => {});
+
+    return unbindDocumentLanguage;
   });
 </script>
 
