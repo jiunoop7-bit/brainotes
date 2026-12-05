@@ -29,6 +29,7 @@
     panelRight: '<rect x="1.8" y="2.5" width="12.4" height="11" rx="1"/><path d="M10 2.5v11"/>',
     zoomIn: '<circle cx="7" cy="7" r="4.4"/><path d="M10.2 10.2 13.8 13.8M5.2 7h3.6M7 5.2v3.6"/>',
     zoomOut: '<circle cx="7" cy="7" r="4.4"/><path d="M10.2 10.2 13.8 13.8M5.2 7h3.6"/>',
+    fitPage: '<path d="M5 1.8h6l2 2v10.4H5z"/><path d="M3 5V3h2M11 3h2v2M13 11v2h-2M5 13H3v-2"/>',
     fullscreen: '<path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10"/>',
     command: '<path d="M10 4v8a2 2 0 1 0 2-2H4a2 2 0 1 0 2 2V4a2 2 0 1 0-2 2h8a2 2 0 1 0-2-2"/>',
     link: '<path d="M6.5 9.5 9.5 6.5"/><path d="M7.5 4.8 9 3.3a2.6 2.6 0 0 1 3.7 3.7l-1.5 1.5M8.5 11.2 7 12.7A2.6 2.6 0 0 1 3.3 9l1.5-1.5"/>',
