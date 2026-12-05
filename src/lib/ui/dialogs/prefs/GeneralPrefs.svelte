@@ -27,6 +27,11 @@
   const languages = $derived(
     LOCALES.map((id) => ({ value: id, label: $t(`prefs.language.${id}` as Key) }))
   );
+
+  const themes = $derived([
+    { value: 'dark', label: $t('prefs.theme.dark') },
+    { value: 'light', label: $t('prefs.theme.light') }
+  ]);
 </script>
 
 <h3 class="section">{$t('general.start')}</h3>
@@ -46,6 +51,16 @@
     onchange={(v) => setPreference('language', toLocale(v) as Locale)} />
 </Field>
 <p class="help">{$t('prefs.language.hint')}</p>
+
+<h3 class="section">{$t('general.appearance')}</h3>
+<Field label={$t('prefs.theme')}>
+  <SelectField
+    value={$preferences.theme}
+    options={themes}
+    label={$t('prefs.theme')}
+    onchange={(v) => setPreference('theme', v as Preferences['theme'])} />
+</Field>
+<p class="help">{$t('prefs.theme.hint')}</p>
 
 <h3 class="section">{$t('general.pdfs')}</h3>
 <Field label={$t('general.dropped-pdf')}>

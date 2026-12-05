@@ -359,9 +359,15 @@ export const en = {
   'prefs.language.hint': 'The language of the interface. Your notes are never translated.',
   'prefs.language.en': 'English',
   'prefs.language.zh-CN': '简体中文',
+  'prefs.description': 'Changes apply at once and stay in this browser.',
+  'prefs.theme': 'Interface theme',
+  'prefs.theme.hint': 'Changes the app interface only. Notebook paper, page size and ink stay unchanged.',
+  'prefs.theme.dark': 'Dark',
+  'prefs.theme.light': 'Light',
 
   // ── general preferences ──────────────────────────────────────────────────
   'general.about': 'About',
+  'general.appearance': 'Appearance',
   'general.bridge': 'Bridge',
   'general.github': 'GitHub',
   'general.imprint': 'Imprint',

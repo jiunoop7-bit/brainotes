@@ -355,9 +355,15 @@ export const zhCN = {
   'prefs.language.hint': '只影响界面文字。你自己写的笔记内容不会被翻译。',
   'prefs.language.en': 'English',
   'prefs.language.zh-CN': '简体中文',
+  'prefs.description': '更改会立即生效，并保存在此浏览器中。',
+  'prefs.theme': '界面主题',
+  'prefs.theme.hint': '只改变应用界面，不会改变笔记纸张、页面尺寸或笔迹。',
+  'prefs.theme.dark': '深色',
+  'prefs.theme.light': '浅色',
 
   // ── 通用设置 ────────────────────────────────────────────────────────────
   'general.about': '关于',
+  'general.appearance': '外观',
   'general.bridge': '桥接',
   'general.github': 'GitHub',
   'general.imprint': '版本信息',

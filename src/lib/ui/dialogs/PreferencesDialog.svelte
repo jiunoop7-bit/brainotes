@@ -13,16 +13,18 @@
 
   let category = $state<PreferencesCategory>(untrack(() => start));
 
-  const categories: { id: PreferencesCategory; label: string }[] = [
-    { id: 'general', label: 'General' },
-    { id: 'tools', label: 'Tools' },
-    { id: 'pens', label: 'Pens' },
-    { id: 'paper', label: 'Paper' },
-    { id: 'input', label: 'Input' }
-  ];
+  const categories = $derived(
+    [
+      { id: 'general', label: $t('prefs.general') },
+      { id: 'tools', label: $t('prefs.tools') },
+      { id: 'pens', label: $t('prefs.pens') },
+      { id: 'paper', label: $t('prefs.paper') },
+      { id: 'input', label: $t('prefs.input') }
+    ] satisfies { id: PreferencesCategory; label: string }[]
+  );
 </script>
 
-<Dialog title={$t('dialog.preferences.title')} description="Changes apply at once and stay in this browser." width={640} {onclose}>
+<Dialog title={$t('dialog.preferences.title')} description={$t('prefs.description')} width={640} {onclose}>
   <div class="prefs">
     <nav class="categories" aria-label={$t('prefs.categories')}>
       {#each categories as c (c.id)}

@@ -11,6 +11,7 @@ export type PaperStyle = 'blank' | 'lines' | 'grid' | 'dots';
 export type PaperColor = 'white' | 'cream' | 'dark';
 export type PageSize = 'a4' | 'letter' | 'wide';
 export type PdfLayout = 'full' | 'below' | 'beside';
+export type AppearanceTheme = 'light' | 'dark';
 
 export interface PenPreset {
   id: string;
@@ -20,6 +21,8 @@ export interface PenPreset {
 }
 
 export interface Preferences {
+  // the application chrome only; notebook paper and ink are separate
+  theme: AppearanceTheme;
   workspace: 'notes' | 'study' | 'board';
   pdfDrop: 'ask' | 'reference' | 'notebook';
   // how write on it lays out a pdf page: alone, or with room below or beside it
@@ -51,6 +54,7 @@ export const PEN_TYPES: PenType[] = ['ballpoint', 'fountain', 'marker', 'pencil'
 
 export function defaultPreferences(): Preferences {
   return {
+    theme: 'dark',
     workspace: 'notes',
     pdfDrop: 'ask',
     pdfLayout: 'full',
@@ -157,6 +161,7 @@ export function mergePreferences(stored: unknown): Preferences {
   merged.tools = pick(defaults.tools, stored.tools);
   merged.paper = pick(defaults.paper, stored.paper);
 
+  merged.theme = oneOf(merged.theme, ['light', 'dark'], defaults.theme);
   merged.workspace = oneOf(merged.workspace, ['notes', 'study', 'board'], defaults.workspace);
   merged.pdfDrop = oneOf(merged.pdfDrop, ['ask', 'reference', 'notebook'], defaults.pdfDrop);
   merged.pdfLayout = oneOf(merged.pdfLayout, ['full', 'below', 'beside'], defaults.pdfLayout);

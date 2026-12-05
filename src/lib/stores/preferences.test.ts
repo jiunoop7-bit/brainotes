@@ -11,6 +11,27 @@ const OLD_PENS = [
 ];
 
 describe('mergePreferences', () => {
+  it('keeps the current dark appearance as the default for existing installs', () => {
+    expect(defaultPreferences().theme).toBe('dark');
+    expect(mergePreferences(null).theme).toBe('dark');
+    expect(mergePreferences({}).theme).toBe('dark');
+  });
+
+  it('keeps a selected light or dark appearance and rejects unknown values', () => {
+    expect(mergePreferences({ theme: 'light' }).theme).toBe('light');
+    expect(mergePreferences({ theme: 'dark' }).theme).toBe('dark');
+    expect(mergePreferences({ theme: 'sepia' }).theme).toBe('dark');
+    expect(mergePreferences({ theme: true }).theme).toBe('dark');
+  });
+
+  it('adds appearance without changing the preference version or notebook paper', () => {
+    const paper = { style: 'lines', spacing: 28, color: 'cream', size: 'letter' };
+    const merged = mergePreferences({ theme: 'light', paper, version: 2 });
+    expect(merged.theme).toBe('light');
+    expect(merged.paper).toEqual(paper);
+    expect(merged.version).toBe(2);
+  });
+
   it('gives the defaults for nothing stored', () => {
     expect(mergePreferences(null)).toEqual(defaultPreferences());
     expect(mergePreferences('not an object')).toEqual(defaultPreferences());
