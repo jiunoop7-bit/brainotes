@@ -127,6 +127,7 @@ export function buildCommands(visible: Record<ToolId, boolean>, t: Translate): C
     c('zoom-in', t('command.zoom-in'), catView, () => actions.zoomIn(), 'Ctrl+='),
     c('zoom-out', t('command.zoom-out'), catView, () => actions.zoomOut(), 'Ctrl+-'),
     c('zoom-reset', t('command.zoom-reset'), catView, () => actions.zoomReset(), 'Ctrl+0'),
+    c('zoom-fit-page', t('command.zoom-fit-page'), catView, () => actions.zoomFitPage()),
     c('toggle-left', t('command.toggle-left'), catView, toggleLeftPanel, 'Ctrl+B'),
     c('toggle-right', t('command.toggle-right'), catView, toggleRightPanel, 'Ctrl+Alt+B'),
     c('present', t('command.present'), catView, togglePresent, 'Ctrl+Shift+F'),
