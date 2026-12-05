@@ -2,6 +2,7 @@ import { boxesTouch, emptyBox, growBox, itemBox, moveBox } from './bounds';
 import {
   clampCamera,
   contentRect,
+  fitPageZoom,
   fitWidthZoom,
   layoutPages,
   MARGIN,
@@ -151,8 +152,8 @@ export class CanvasView {
   private fast = false;
   private zoomedAt = 0;
   private zoomTimer: ReturnType<typeof setTimeout> | null = null;
-  // a paper notebook keeps fitting its width until someone zooms
-  fitted = true;
+  // automatic zoom mode reapplied when the viewport changes
+  fitMode: 'width' | 'page' | 'none' = 'width';
   // the board on show is followed by id, so deleting another one keeps it
   private boardId = '';
   private cameras = new Map<string, Camera>();
@@ -419,7 +420,7 @@ export class CanvasView {
   }
 
   zoomAt(sx: number, sy: number, zoom: number) {
-    this.fitted = false;
+    this.fitMode = 'none';
     this.setCamera(zoomAt(this.cam, sx, sy, zoom));
   }
 
@@ -435,8 +436,25 @@ export class CanvasView {
     }
     const zoom = fitWidthZoom(this.content.w, this.width);
     const mid = this.cam.y + this.height / 2 / this.cam.zoom;
-    this.fitted = true;
+    this.fitMode = 'width';
     this.setCamera({ x: this.cam.x, y: keepTop ? this.cam.y : mid - this.height / 2 / zoom, zoom });
+  }
+
+  zoomFitPage() {
+    if (this.isBoard) {
+      this.fitMode = 'none';
+      this.setCamera(this.boardHome());
+      return;
+    }
+    const page = this.rects[this.currentPage];
+    if (!page || this.width <= 0 || this.height <= 0) return;
+    const zoom = fitPageZoom(page.w, page.h, this.width, this.height);
+    this.fitMode = 'page';
+    this.setCamera({
+      x: page.x + page.w / 2 - this.width / 2 / zoom,
+      y: page.y + page.h / 2 - this.height / 2 / zoom,
+      zoom
+    });
   }
 
   private home() {
@@ -445,7 +463,7 @@ export class CanvasView {
       return;
     }
     const zoom = fitWidthZoom(this.content.w, this.width);
-    this.fitted = true;
+    this.fitMode = 'width';
     this.setCamera({ x: 0, y: this.content.y - MARGIN / zoom, zoom });
     // nothing old to stretch yet, so pdf pages are drawn sharp right away
     this.pdfWait = false;
@@ -637,7 +655,8 @@ export class CanvasView {
     this.liveBox = null;
     this.liveClean = true;
     this.bgDirty = this.inkDirty = this.hlDirty = this.liveDirty = true;
-    if (this.fitted && !this.isBoard) this.zoomReset(true);
+    if (!this.isBoard && this.fitMode === 'width') this.zoomReset(true);
+    else if (!this.isBoard && this.fitMode === 'page') this.zoomFitPage();
     else this.setCamera(this.cam);
   }
 
