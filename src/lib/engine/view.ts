@@ -440,13 +440,13 @@ export class CanvasView {
     this.setCamera({ x: this.cam.x, y: keepTop ? this.cam.y : mid - this.height / 2 / zoom, zoom });
   }
 
-  zoomFitPage() {
+  zoomFitPage(index = this.currentPage) {
     if (this.isBoard) {
       this.fitMode = 'none';
       this.setCamera(this.boardHome());
       return;
     }
-    const page = this.rects[this.currentPage];
+    const page = this.rects[index];
     if (!page || this.width <= 0 || this.height <= 0) return;
     const zoom = fitPageZoom(page.w, page.h, this.width, this.height);
     this.fitMode = 'page';
@@ -499,6 +499,10 @@ export class CanvasView {
     }
     const r = this.rects[index];
     this.scene++;
+    if (this.fitMode === 'page') {
+      this.zoomFitPage(index);
+      return;
+    }
     this.setCamera({ x: this.cam.x, y: r.y - MARGIN / this.cam.zoom, zoom: this.cam.zoom });
   }
 
