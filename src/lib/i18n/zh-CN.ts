@@ -452,6 +452,8 @@ export const zhCN = {
   'zoom.wheel-in-hint': '放大（Ctrl+滚轮）',
   'zoom.wheel-out-hint': '缩小（Ctrl+滚轮）',
   'zoom.fit-hint': '适应页宽（Ctrl+0）',
+  'zoom.fit-page': '适应整页',
+  'zoom.fit-page-hint': '将当前整页完整显示在画布中',
 
   // ── 参考阅读器 ──────────────────────────────────────────────────────────
   'ref.snip-hint': '在页面上拖动可以截取',
@@ -516,6 +518,7 @@ export const zhCN = {
   'command.zoom-in': '放大',
   'command.zoom-out': '缩小',
   'command.zoom-reset': '适应页宽',
+  'command.zoom-fit-page': '适应整页',
   'command.toggle-left': '显示或隐藏页面面板',
   'command.toggle-right': '显示或隐藏参考面板',
   'command.present': '放映（全屏）',
