@@ -64,6 +64,26 @@ export function toWorldY(cam: Camera, sy: number): number {
 }
 
 // the world point under (sx, sy) stays where it is
+// Keep the same world-space point under the viewport centre after a resize.
+export function resizeCamera(
+  cam: Camera,
+  oldWidth: number,
+  oldHeight: number,
+  newWidth: number,
+  newHeight: number
+): Camera {
+  if (
+    ![oldWidth, oldHeight, newWidth, newHeight].every(Number.isFinite) ||
+    oldWidth <= 0 || oldHeight <= 0 || newWidth <= 0 || newHeight <= 0
+  ) return { ...cam };
+
+  return {
+    x: cam.x + (oldWidth - newWidth) / (2 * cam.zoom),
+    y: cam.y + (oldHeight - newHeight) / (2 * cam.zoom),
+    zoom: cam.zoom
+  };
+}
+
 export function zoomAt(cam: Camera, sx: number, sy: number, zoom: number): Camera {
   const next = clampZoom(zoom);
   const wx = toWorldX(cam, sx);
