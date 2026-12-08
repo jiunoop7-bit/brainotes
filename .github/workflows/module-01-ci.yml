@@ -44,3 +44,18 @@ jobs:
         run: pnpm check
       - name: Build production bundle
         run: pnpm build
+      - name: Install browser test runtime
+        run: npm install --no-save --package-lock=false playwright@1.56.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run paper viewport browser smoke
+        run: |
+          mkdir -p artifacts
+          node scripts/module-01-viewport-smoke.mjs
+      - name: Upload browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: module-01-browser-evidence
+          path: artifacts/
+          if-no-files-found: ignore
