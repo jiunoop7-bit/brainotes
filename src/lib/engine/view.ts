@@ -447,7 +447,11 @@ export class CanvasView {
     const zoom = fitWidthZoom(this.content.w, this.width);
     const mid = this.cam.y + this.height / 2 / this.cam.zoom;
     this.fitMode = 'width';
-    this.setCamera({ x: this.cam.x, y: keepTop ? this.cam.y : mid - this.height / 2 / zoom, zoom });
+    this.setCamera({
+      x: this.content.x + this.content.w / 2 - this.width / 2 / zoom,
+      y: keepTop ? this.cam.y : mid - this.height / 2 / zoom,
+      zoom
+    });
   }
 
   zoomFitPage(index = this.currentPage) {
