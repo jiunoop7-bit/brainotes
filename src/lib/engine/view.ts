@@ -8,6 +8,7 @@ import {
   MARGIN,
   nearestPage,
   pageAt,
+  resizeCamera,
   snapCamera,
   stepZoom,
   visiblePages,
@@ -105,6 +106,9 @@ export class CanvasView {
   liveDpr = 1;
   width = 0;
   height = 0;
+  // last viewport dimensions let manual zoom preserve its centre on resize
+  private cameraViewportWidth = 0;
+  private cameraViewportHeight = 0;
   // where the canvas sits in the window, kept so pointer handlers never read layout
   left = 0;
   top = 0;
@@ -443,7 +447,11 @@ export class CanvasView {
     const zoom = fitWidthZoom(this.content.w, this.width);
     const mid = this.cam.y + this.height / 2 / this.cam.zoom;
     this.fitMode = 'width';
-    this.setCamera({ x: this.cam.x, y: keepTop ? this.cam.y : mid - this.height / 2 / zoom, zoom });
+    this.setCamera({
+      x: this.content.x + this.content.w / 2 - this.width / 2 / zoom,
+      y: keepTop ? this.cam.y : mid - this.height / 2 / zoom,
+      zoom
+    });
   }
 
   zoomFitPage(index = this.currentPage) {
@@ -667,7 +675,17 @@ export class CanvasView {
     this.bgDirty = this.inkDirty = this.hlDirty = this.liveDirty = true;
     if (!this.isBoard && this.fitMode === 'width') this.zoomReset(true);
     else if (!this.isBoard && this.fitMode === 'page') this.zoomFitPage();
-    else this.setCamera(this.cam);
+    else if (this.cameraViewportWidth > 0 && this.cameraViewportHeight > 0) {
+      this.setCamera(resizeCamera(
+        this.cam,
+        this.cameraViewportWidth,
+        this.cameraViewportHeight,
+        this.width,
+        this.height
+      ));
+    } else this.setCamera(this.cam);
+    this.cameraViewportWidth = this.width;
+    this.cameraViewportHeight = this.height;
   }
 
   private relayout() {
