@@ -11,6 +11,7 @@ import {
   nearestPage,
   PAGE_GAP,
   pageAt,
+  resizeCamera,
   snapCamera,
   stepZoom,
   toWorldX,
@@ -26,6 +27,19 @@ describe('camera', () => {
     const cam = { x: 100, y: -50, zoom: 2 };
     expect(toWorldX(cam, 40)).toBe(120);
     expect(toWorldY(cam, 40)).toBe(-30);
+  });
+
+  it('keeps the viewport centre anchored when its size changes', () => {
+    const before = { x: 120, y: 240, zoom: 2 };
+    const after = resizeCamera(before, 800, 600, 1000, 500);
+    expect(after.zoom).toBe(before.zoom);
+    expect(toWorldX(after, 1000 / 2)).toBeCloseTo(toWorldX(before, 800 / 2));
+    expect(toWorldY(after, 500 / 2)).toBeCloseTo(toWorldY(before, 600 / 2));
+  });
+
+  it('does not move the camera when previous viewport dimensions are invalid', () => {
+    const before = { x: 12, y: 34, zoom: 1.5 };
+    expect(resizeCamera(before, 0, 600, 900, 700)).toEqual(before);
   });
 
   it('keeps the point under the cursor in place when zooming', () => {
