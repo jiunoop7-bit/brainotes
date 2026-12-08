@@ -1,0 +1,46 @@
+name: Module 01 verification
+
+on:
+  pull_request:
+    branches: [appearance-themes]
+    paths:
+      - 'src/lib/engine/camera.ts'
+      - 'src/lib/engine/camera.test.ts'
+      - 'src/lib/engine/view.ts'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/module-01-ci.yml'
+  push:
+    branches: [gpt/module-01-viewport-zoom-20261208]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: module-01-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Run unit tests
+        run: pnpm test
+      - name: Run Svelte and TypeScript checks
+        run: pnpm check
+      - name: Build production bundle
+        run: pnpm build
