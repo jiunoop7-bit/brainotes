@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 import { spawn } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 
